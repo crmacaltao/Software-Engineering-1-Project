@@ -76,3 +76,17 @@ Do not implement or add:
 - Prefer clean cards and simple, readable components.
 - Keep code simple and include comments only where they help students explain a non-obvious decision.
 - Follow existing project conventions and avoid unnecessary abstractions.
+
+## GIT WORKFLOW
+
+Follow this workflow after finishing every task:
+
+1. Make sure the project builds (run `npm run build`) and there are no TypeScript errors. If it fails, fix it before committing.
+2. Never commit `.env` or any secrets. Confirm `.env` is in `.gitignore`.
+3. Run `git add .`, then commit with a Conventional Commit message that names the module, for example:
+
+   `feat(comments): add comments and officer moderation`
+
+   Use `feat` / `fix` / `chore` / `docs` prefixes.
+4. Run `git push origin main`. If the push is rejected, run `git pull --rebase origin main` and push again.
+5. Finish your reply by stating the commit message and whether the push succeeded.
