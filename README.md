@@ -1,0 +1,71 @@
+# TigerOrgs
+
+TigerOrgs is a centralized web platform for the student organizations of Naga College Foundation (NCF).
+
+## Requirements
+
+- Node.js 20.9 or later
+- npm
+- PostgreSQL
+
+## Setup
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create a local environment file from the example. In PowerShell:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   Set `DATABASE_URL` to your PostgreSQL connection string, replace `OSA_ADMIN_PASSWORD` with a strong local password before seeding, and set `SESSION_SECRET` to a random secret of at least 32 characters.
+
+   For verification email delivery, set `RESEND_API_KEY` and `EMAIL_FROM` from your Resend account. In development, if `RESEND_API_KEY` is blank, the verification URL is printed to the server console. Set `APP_URL` to the public site origin when deploying.
+
+   For organization post images, create a public Vercel Blob store and set `BLOB_READ_WRITE_TOKEN` plus `BLOB_PUBLIC_BASE_URL` to that store's public base URL. Images are limited to 2 MB and JPEG, PNG, or WebP; only their Blob path is stored in PostgreSQL.
+
+3. Create the database named in `DATABASE_URL`, then apply the Prisma schema:
+
+   ```bash
+   npm run db:migrate -- --name init
+   ```
+
+4. Generate the Prisma Client and seed initial data:
+
+   ```bash
+   npm run db:generate
+   npm run db:seed
+   ```
+
+   The seed creates one OSA admin, the six colleges, six organization categories, eight sample organizations, and three clearly marked blocked-word placeholders. It is safe to run again.
+
+5. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Useful commands
+
+- `npm run lint` — lint the project
+- `npm test` — run organization access-rule tests
+- `npm run build` — generate Prisma Client and build the Next.js app
+- `npm run db:studio` — open Prisma Studio
+
+Never commit `.env`; it contains local credentials. The committed `.env.example` contains placeholders only.
+
+## Authentication
+
+- Student registration is restricted to `@gbox.ncf.edu.ph` email addresses and departments in `src/lib/constants/departments.ts`.
+- New accounts cannot sign in until their 24-hour email verification link is used.
+- OSA admin accounts are created by the seed script, not through registration.
+- Signed session cookies last seven days. `/account` is protected and supports changing the current password and signing out.
+- `/organizations` lists active organizations with server-side search, category/college filters, and pagination. Organization profiles show only visible, non-deleted posts. Profile management requires approved organization access.
+- Students can submit and track organization access requests. OSA admins review pending requests at `/admin/access-requests`; approval grants organization access. Submission limits are configured in `src/lib/accessRules.ts`.
+- `/feed` shows visible organization posts, with a load-more feed. Approved officers can create, edit, and soft-delete posts from their organization profile.

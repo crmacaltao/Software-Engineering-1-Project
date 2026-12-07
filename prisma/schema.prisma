@@ -1,0 +1,192 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  OSA_ADMIN
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  PENDING
+  INACTIVE
+}
+
+enum AccessRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum ContentStatus {
+  VISIBLE
+  HIDDEN
+  REMOVED
+}
+
+enum ReportStatus {
+  PENDING
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  user_id            Int      @id @default(autoincrement())
+  school_id          String?  @unique
+  email              String   @unique
+  password_hash      String
+  first_name         String
+  last_name          String
+  department         String
+  role               UserRole
+  email_verified     Boolean  @default(false)
+  verification_token String
+  token_expires_at   DateTime
+  created_at         DateTime @default(now())
+
+  access_requests   AccessRequest[] @relation("AccessRequestUser")
+  reviewed_requests AccessRequest[] @relation("AccessRequestReviewer")
+  org_accesses      OrgAccess[]
+  authored_posts    Post[]
+  comments          Comment[]
+  reports           Report[]        @relation("ReportReporter")
+  reviewed_reports  Report[]        @relation("ReportReviewer")
+  blocked_words     BlockedWord[]
+}
+
+model College {
+  college_id   Int    @id @default(autoincrement())
+  college_name String @unique
+
+  organizations Organization[]
+}
+
+model Category {
+  category_id   Int    @id @default(autoincrement())
+  category_name String @unique
+
+  organizations Organization[]
+}
+
+model Organization {
+  org_id         Int                @id @default(autoincrement())
+  org_name       String             @unique
+  description    String
+  contact_email  String
+  contact_number String
+  category_id    Int
+  college_id     Int
+  status         OrganizationStatus
+  created_at     DateTime           @default(now())
+  updated_at     DateTime           @updatedAt
+
+  category        Category        @relation(fields: [category_id], references: [category_id])
+  college         College         @relation(fields: [college_id], references: [college_id])
+  access_requests AccessRequest[]
+  org_accesses    OrgAccess[]
+  posts           Post[]
+}
+
+model AccessRequest {
+  request_id    Int                 @id @default(autoincrement())
+  user_id       Int
+  org_id        Int
+  position      String
+  justification String
+  status        AccessRequestStatus
+  submitted_at  DateTime            @default(now())
+  reviewed_by   Int?
+  reviewed_at   DateTime?
+  remarks       String?
+
+  user         User         @relation("AccessRequestUser", fields: [user_id], references: [user_id])
+  organization Organization @relation(fields: [org_id], references: [org_id])
+  reviewer     User?        @relation("AccessRequestReviewer", fields: [reviewed_by], references: [user_id])
+  org_accesses OrgAccess[]
+
+  @@index([user_id, submitted_at])
+  @@index([user_id, org_id, status])
+}
+
+model OrgAccess {
+  user_id    Int
+  org_id     Int
+  request_id Int
+  position   String
+  status     String
+  granted_at DateTime @default(now())
+
+  user         User          @relation(fields: [user_id], references: [user_id])
+  organization Organization  @relation(fields: [org_id], references: [org_id])
+  request      AccessRequest @relation(fields: [request_id], references: [request_id])
+
+  @@id([user_id, org_id])
+}
+
+model Post {
+  post_id    Int           @id @default(autoincrement())
+  org_id     Int
+  author_id  Int
+  content    String
+  post_type  String        @default("General")
+  image_path String?
+  status     ContentStatus
+  created_at DateTime      @default(now())
+  updated_at DateTime      @updatedAt
+  deleted_at DateTime?
+
+  organization Organization @relation(fields: [org_id], references: [org_id])
+  author       User         @relation(fields: [author_id], references: [user_id])
+  comments     Comment[]
+  reports      Report[]
+
+  @@index([status, deleted_at, created_at, post_id])
+  @@index([org_id, status, deleted_at, created_at, post_id])
+}
+
+model Comment {
+  comment_id Int           @id @default(autoincrement())
+  post_id    Int
+  user_id    Int
+  content    String
+  status     ContentStatus
+  created_at DateTime      @default(now())
+  deleted_at DateTime?
+
+  post    Post     @relation(fields: [post_id], references: [post_id])
+  user    User     @relation(fields: [user_id], references: [user_id])
+  reports Report[]
+}
+
+model Report {
+  report_id   Int          @id @default(autoincrement())
+  reporter_id Int
+  post_id     Int?
+  comment_id  Int?
+  reason      String
+  status      ReportStatus
+  reviewed_by Int?
+  reviewed_at DateTime
+  created_at  DateTime     @default(now())
+
+  reporter User     @relation("ReportReporter", fields: [reporter_id], references: [user_id])
+  post     Post?    @relation(fields: [post_id], references: [post_id])
+  comment  Comment? @relation(fields: [comment_id], references: [comment_id])
+  reviewer User?    @relation("ReportReviewer", fields: [reviewed_by], references: [user_id])
+}
+
+model BlockedWord {
+  word_id    Int      @id @default(autoincrement())
+  word       String   @unique
+  added_by   Int
+  created_at DateTime @default(now())
+
+  user User @relation(fields: [added_by], references: [user_id])
+}
