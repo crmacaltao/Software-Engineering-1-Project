@@ -118,14 +118,15 @@ model AccessRequest {
 model OrgAccess {
   user_id    Int
   org_id     Int
-  request_id Int
+  // Granted access remains valid after its reviewed request is purged.
+  request_id Int?
   position   String
   status     String
   granted_at DateTime @default(now())
 
-  user         User          @relation(fields: [user_id], references: [user_id])
-  organization Organization  @relation(fields: [org_id], references: [org_id])
-  request      AccessRequest @relation(fields: [request_id], references: [request_id])
+  user         User           @relation(fields: [user_id], references: [user_id])
+  organization Organization   @relation(fields: [org_id], references: [org_id])
+  request      AccessRequest? @relation(fields: [request_id], references: [request_id], onDelete: SetNull)
 
   @@id([user_id, org_id])
 }
@@ -145,7 +146,6 @@ model Post {
   organization Organization @relation(fields: [org_id], references: [org_id])
   author       User         @relation(fields: [author_id], references: [user_id])
   comments     Comment[]
-  reports      Report[]
 
   @@index([status, deleted_at, created_at, post_id])
   @@index([org_id, status, deleted_at, created_at, post_id])
@@ -160,27 +160,26 @@ model Comment {
   created_at DateTime      @default(now())
   deleted_at DateTime?
 
-  post    Post     @relation(fields: [post_id], references: [post_id])
-  user    User     @relation(fields: [user_id], references: [user_id])
-  reports Report[]
+  post Post @relation(fields: [post_id], references: [post_id])
+  user User @relation(fields: [user_id], references: [user_id])
 }
 
 model Report {
-  report_id   Int          @id @default(autoincrement())
-  reporter_id Int
-  post_id     Int?
-  comment_id  Int?
-  reason      String
-  note        String?
-  status      ReportStatus
-  reviewed_by Int?
-  reviewed_at DateTime?
-  created_at  DateTime     @default(now())
+  report_id                 Int          @id @default(autoincrement())
+  reporter_id               Int
+  // Target IDs remain as history; snapshots allow content retention to expire sooner.
+  post_id                   Int?
+  comment_id                Int?
+  reason                    String
+  note                      String?
+  reported_content_snapshot Json?
+  status                    ReportStatus
+  reviewed_by               Int?
+  reviewed_at               DateTime?
+  created_at                DateTime     @default(now())
 
-  reporter User     @relation("ReportReporter", fields: [reporter_id], references: [user_id])
-  post     Post?    @relation(fields: [post_id], references: [post_id])
-  comment  Comment? @relation(fields: [comment_id], references: [comment_id])
-  reviewer User?    @relation("ReportReviewer", fields: [reviewed_by], references: [user_id])
+  reporter User  @relation("ReportReporter", fields: [reporter_id], references: [user_id])
+  reviewer User? @relation("ReportReviewer", fields: [reviewed_by], references: [user_id])
 }
 
 model BlockedWord {

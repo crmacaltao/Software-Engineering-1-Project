@@ -2,9 +2,29 @@ import Link from "next/link";
 import { ReportStatus } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { AuthorizationError, requireAdmin } from "@/lib/auth";
+import { isRecordValue } from "@/lib/auth/validation";
 import { getReportReasonLabel, isExactlyOneTarget } from "@/lib/reportReasons";
 import { prisma } from "@/lib/prisma";
 import ReportReviewActions from "./review-actions";
+
+function snapshotValue(snapshot: unknown, key: string) {
+  if (!isRecordValue(snapshot)) {
+    return undefined;
+  }
+  return snapshot[key];
+}
+
+function snapshotString(snapshot: unknown, key: string) {
+  const value = snapshotValue(snapshot, key);
+  return typeof value === "string" ? value : null;
+}
+
+function snapshotNumber(snapshot: unknown, key: string) {
+  const value = snapshotValue(snapshot, key);
+  return typeof value === "number" && Number.isSafeInteger(value)
+    ? value
+    : null;
+}
 
 export default async function AdminReportsPage() {
   try {
@@ -43,29 +63,50 @@ export default async function AdminReportsPage() {
       reporter: {
         select: { first_name: true, last_name: true, email: true },
       },
-      post: {
-        select: {
-          post_id: true,
-          content: true,
-          post_type: true,
-          organization: { select: { org_id: true, org_name: true } },
+    },
+  });
+  const [posts, comments] = await Promise.all([
+    prisma.post.findMany({
+      where: {
+        post_id: {
+          in: reports
+            .map((report) => report.post_id)
+            .filter((postId): postId is number => postId !== null),
         },
       },
-      comment: {
-        select: {
-          comment_id: true,
-          content: true,
-          user: { select: { first_name: true, last_name: true } },
-          post: {
-            select: {
-              content: true,
-              organization: { select: { org_id: true, org_name: true } },
-            },
+      select: {
+        post_id: true,
+        content: true,
+        post_type: true,
+        author: { select: { first_name: true, last_name: true } },
+        organization: { select: { org_id: true, org_name: true } },
+      },
+    }),
+    prisma.comment.findMany({
+      where: {
+        comment_id: {
+          in: reports
+            .map((report) => report.comment_id)
+            .filter((commentId): commentId is number => commentId !== null),
+        },
+      },
+      select: {
+        comment_id: true,
+        content: true,
+        user: { select: { first_name: true, last_name: true } },
+        post: {
+          select: {
+            content: true,
+            organization: { select: { org_id: true, org_name: true } },
           },
         },
       },
-    },
-  });
+    }),
+  ]);
+  const postsById = new Map(posts.map((post) => [post.post_id, post]));
+  const commentsById = new Map(
+    comments.map((comment) => [comment.comment_id, comment]),
+  );
 
   return (
     <main className="mx-auto min-h-screen max-w-5xl px-5 py-8 sm:px-8">
@@ -106,8 +147,29 @@ export default async function AdminReportsPage() {
                 report.post_id,
                 report.comment_id,
               );
+              const post =
+                report.post_id === null
+                  ? null
+                  : postsById.get(report.post_id) ?? null;
+              const comment =
+                report.comment_id === null
+                  ? null
+                  : commentsById.get(report.comment_id) ?? null;
+              const snapshot = report.reported_content_snapshot;
+              const archivedContent = snapshotString(snapshot, "content");
+              const archivedOrgName = snapshotString(
+                snapshot,
+                "organization_name",
+              );
+              const archivedOrgId = snapshotNumber(snapshot, "organization_id");
               const org =
-                report.post?.organization ?? report.comment?.post.organization;
+                post?.organization ??
+                comment?.post.organization ??
+                (archivedOrgName
+                  ? { org_name: archivedOrgName, org_id: archivedOrgId }
+                  : null);
+              const postTarget = report.post_id !== null;
+              const contentAvailable = post !== null || comment !== null;
 
               return (
                 <article
@@ -117,10 +179,10 @@ export default async function AdminReportsPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <h2 className="text-lg font-bold text-forest">
-                        {report.post ? "Reported post" : "Reported comment"}
+                        {postTarget ? "Reported post" : "Reported comment"}
                       </h2>
                       <p className="mt-1 text-sm text-slate-600">
-                        {org ? (
+                        {org?.org_id ? (
                           <Link
                             className="font-semibold text-forest hover:underline"
                             href={`/organizations/${org.org_id}`}
@@ -128,7 +190,7 @@ export default async function AdminReportsPage() {
                             {org.org_name}
                           </Link>
                         ) : (
-                          "Organization unavailable"
+                          org?.org_name ?? "Organization unavailable"
                         )}
                         {" · Reported by "}
                         {report.reporter.first_name} {report.reporter.last_name}
@@ -147,27 +209,49 @@ export default async function AdminReportsPage() {
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                       Reported content
                     </p>
-                    {report.post ? (
+                    {post ? (
                       <>
                         <p className="mt-1 text-xs font-medium text-slate-600">
-                          {report.post.post_type}
+                          {post.post_type} · by {post.author.first_name}{" "}
+                          {post.author.last_name}
                         </p>
                         <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-800">
-                          {report.post.content}
+                          {post.content}
                         </p>
                       </>
-                    ) : report.comment ? (
+                    ) : comment ? (
                       <>
                         <p className="mt-1 text-xs font-medium text-slate-600">
-                          Comment by {report.comment.user.first_name}{" "}
-                          {report.comment.user.last_name}
+                          Comment by {comment.user.first_name}{" "}
+                          {comment.user.last_name}
                         </p>
                         <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-800">
-                          {report.comment.content}
+                          {comment.content}
                         </p>
                         <p className="mt-3 border-t border-slate-200 pt-2 text-xs text-slate-500">
-                          On post: {report.comment.post.content}
+                          On post: {comment.post.content}
                         </p>
+                      </>
+                    ) : archivedContent ? (
+                      <>
+                        <p className="mt-1 text-xs font-medium text-slate-600">
+                          Retained report snapshot
+                          {postTarget && snapshotString(snapshot, "post_type")
+                            ? ` · ${snapshotString(snapshot, "post_type")}`
+                            : ""}
+                          {!postTarget && snapshotString(snapshot, "author_name")
+                            ? ` · Comment by ${snapshotString(snapshot, "author_name")}`
+                            : ""}
+                        </p>
+                        <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-800">
+                          {archivedContent}
+                        </p>
+                        {!postTarget &&
+                          snapshotString(snapshot, "post_content") && (
+                            <p className="mt-3 border-t border-slate-200 pt-2 text-xs text-slate-500">
+                              On post: {snapshotString(snapshot, "post_content")}
+                            </p>
+                          )}
                       </>
                     ) : (
                       <p className="mt-2 text-sm text-slate-600">
@@ -191,7 +275,10 @@ export default async function AdminReportsPage() {
                   </div>
 
                   {hasValidTarget ? (
-                    <ReportReviewActions reportId={report.report_id} />
+                    <ReportReviewActions
+                      contentAvailable={contentAvailable}
+                      reportId={report.report_id}
+                    />
                   ) : (
                     <p className="mt-4 text-sm text-red-700">
                       This report has an invalid target and cannot be reviewed.

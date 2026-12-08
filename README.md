@@ -28,6 +28,8 @@ TigerOrgs is a centralized web platform for the student organizations of Naga Co
 
    For organization post images, create a public Vercel Blob store and set `BLOB_READ_WRITE_TOKEN` plus `BLOB_PUBLIC_BASE_URL` to that store's public base URL. Images are limited to 2 MB and JPEG, PNG, or WebP; only their Blob path is stored in PostgreSQL.
 
+   For the daily Vercel retention Cron, set `CRON_SECRET` to a random secret of at least 32 characters in the deployment environment. The job runs at 00:00 UTC, requires `Authorization: Bearer <CRON_SECRET>`, and logs its run ID and deletion counts. Test it without making changes by requesting `/api/cron/retention?dryRun=true` with the same header.
+
 3. Create the database named in `DATABASE_URL`, then apply the Prisma schema:
 
    ```bash
@@ -73,3 +75,4 @@ Never commit `.env`; it contains local credentials. The committed `.env.example`
 - New and edited post text, post types, and comments are checked against the OSA-managed blocked-word list before saving.
 - Signed-in users can report visible posts or comments with a reason and optional note. OSA admins review reports at `/admin/reports`; hiding or removing content resolves the report, while dismissal leaves content unchanged.
 - OSA admins can use `/admin` to review pending request/report counts, manage blocked words, and issue a temporary student password after looking up the school ID and confirming in-person identity verification.
+- The daily retention job permanently removes expired content and storage images, old resolved reports and reviewed requests, and old unverified accounts. If expired content has newer retained reports, the report keeps a content snapshot; approved organization access remains after its old access request is purged.

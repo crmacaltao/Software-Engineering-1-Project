@@ -7,8 +7,10 @@ type ReviewAction = "HIDE" | "REMOVE" | "DISMISS";
 
 export default function ReportReviewActions({
   reportId,
+  contentAvailable,
 }: {
   reportId: number;
+  contentAvailable: boolean;
 }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
@@ -40,22 +42,26 @@ export default function ReportReviewActions({
   return (
     <div className="mt-4 border-t border-slate-100 pt-4">
       <div className="flex flex-wrap gap-3">
-        <button
-          className="rounded-lg bg-amber-700 px-4 py-2.5 font-semibold text-white hover:bg-amber-800 disabled:opacity-60"
-          disabled={saving}
-          onClick={() => review("HIDE")}
-          type="button"
-        >
-          Hide content
-        </button>
-        <button
-          className="rounded-lg bg-red-700 px-4 py-2.5 font-semibold text-white hover:bg-red-800 disabled:opacity-60"
-          disabled={saving}
-          onClick={() => review("REMOVE")}
-          type="button"
-        >
-          Remove content
-        </button>
+        {contentAvailable && (
+          <>
+            <button
+              className="rounded-lg bg-amber-700 px-4 py-2.5 font-semibold text-white hover:bg-amber-800 disabled:opacity-60"
+              disabled={saving}
+              onClick={() => review("HIDE")}
+              type="button"
+            >
+              Hide content
+            </button>
+            <button
+              className="rounded-lg bg-red-700 px-4 py-2.5 font-semibold text-white hover:bg-red-800 disabled:opacity-60"
+              disabled={saving}
+              onClick={() => review("REMOVE")}
+              type="button"
+            >
+              Remove content
+            </button>
+          </>
+        )}
         <button
           className="rounded-lg border border-slate-300 px-4 py-2.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
           disabled={saving}
@@ -65,6 +71,12 @@ export default function ReportReviewActions({
           Dismiss
         </button>
       </div>
+      {!contentAvailable && (
+        <p className="mt-2 text-sm text-slate-600">
+          The content has been removed under the retention policy; this report
+          can still be dismissed.
+        </p>
+      )}
       <p className="mt-2 min-h-5 text-sm text-slate-600" aria-live="polite">
         {message}
       </p>
