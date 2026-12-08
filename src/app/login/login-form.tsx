@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 const FIELD_CLASS =
   "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none focus:border-forest focus:ring-2 focus:ring-forest/20";
 
-export default function LoginForm() {
+export default function LoginForm({ returnTo }: { returnTo: string }) {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -30,7 +30,7 @@ export default function LoginForm() {
         return;
       }
 
-      window.location.assign("/feed");
+      window.location.assign(returnTo);
     } catch {
       setMessage("We could not complete the request. Please try again later.");
     } finally {

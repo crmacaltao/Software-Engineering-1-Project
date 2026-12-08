@@ -43,7 +43,7 @@ export default async function VerifyPage({ searchParams }: VerifyPageProps) {
           alt=""
           className="mx-auto mb-3 h-12 w-12 rounded-lg"
           fallback="logo"
-          filename={UI_ASSETS.logo}
+          filename={UI_ASSETS.favicon512}
         />
         <p className="text-sm font-semibold uppercase tracking-wide text-forest">
           TigerOrgs

@@ -1,11 +1,29 @@
 import { ContentStatus, OrganizationStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
+import { AuthorizationError, requireUser } from "@/lib/auth";
 import { getPostImageUrl } from "@/lib/post-images";
 import { prisma } from "@/lib/prisma";
 
 const PAGE_SIZE = 10;
 
 export async function GET(request: Request) {
+  try {
+    await requireUser();
+  } catch (error) {
+    if (error instanceof AuthorizationError) {
+      return NextResponse.json(
+        { message: error.message },
+        { status: error.statusCode, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
+    console.error("Feed authorization failed.", error);
+    return NextResponse.json(
+      { message: "Could not load more posts. Please try again." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   const cursorValue = new URL(request.url).searchParams.get("cursor");
   if (!cursorValue || !/^\d+$/.test(cursorValue)) {
     return NextResponse.json(

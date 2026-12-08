@@ -18,6 +18,21 @@ body {
   outline-offset: 2px;
 }
 
+.site-menu-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+}
+
+@media (min-width: 1024px) {
+  .site-menu-panel {
+    right: max(calc((100vw - 80rem) / 2 + 1.5rem), 1.5rem);
+    left: auto;
+    width: 18rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

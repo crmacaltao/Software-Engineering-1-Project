@@ -32,6 +32,20 @@ function parseId(value: string) {
 }
 
 export async function GET(_request: Request, context: RouteContext) {
+  let viewer: Awaited<ReturnType<typeof requireUser>>;
+  try {
+    viewer = await requireUser();
+  } catch (error) {
+    if (error instanceof AuthorizationError) {
+      return response({ message: error.message }, error.statusCode);
+    }
+    console.error("Comment authorization failed.", error);
+    return response(
+      { message: "Could not load comments. Please try again." },
+      503,
+    );
+  }
+
   const { postId: postIdValue } = await context.params;
   const postId = parseId(postIdValue);
   if (!postId) {
@@ -53,30 +67,16 @@ export async function GET(_request: Request, context: RouteContext) {
       return response({ message: "Post not found." }, 404);
     }
 
-    let viewer: Awaited<ReturnType<typeof requireUser>> | null = null;
+    let canModerate = false;
     try {
-      viewer = await requireUser();
+      await requireOrgOfficer(post.org_id);
+      canModerate = true;
     } catch (error) {
       if (
         !(error instanceof AuthorizationError) ||
-        error.statusCode !== 401
+        error.statusCode !== 403
       ) {
         throw error;
-      }
-    }
-
-    let canModerate = false;
-    if (viewer !== null) {
-      try {
-        await requireOrgOfficer(post.org_id);
-        canModerate = true;
-      } catch (error) {
-        if (
-          !(error instanceof AuthorizationError) ||
-          (error.statusCode !== 401 && error.statusCode !== 403)
-        ) {
-          throw error;
-        }
       }
     }
 
@@ -86,9 +86,7 @@ export async function GET(_request: Request, context: RouteContext) {
         deleted_at: null,
         OR: [
           { status: ContentStatus.VISIBLE },
-          ...(viewer === null
-            ? []
-            : [{ status: ContentStatus.HIDDEN, user_id: viewer.user_id }]),
+          { status: ContentStatus.HIDDEN, user_id: viewer.user_id },
           ...(canModerate ? [{ status: ContentStatus.HIDDEN }] : []),
         ],
       },
@@ -111,13 +109,11 @@ export async function GET(_request: Request, context: RouteContext) {
         status: comment.status,
         created_at: comment.created_at.toISOString(),
         author: comment.user,
-        isOwn: comment.user_id === viewer?.user_id,
+        isOwn: comment.user_id === viewer.user_id,
         canModerate,
       })),
-      canComment: viewer !== null,
-      viewer: viewer
-        ? { first_name: viewer.first_name, last_name: viewer.last_name }
-        : null,
+      canComment: true,
+      viewer: { first_name: viewer.first_name, last_name: viewer.last_name },
     });
   } catch (error) {
     console.error("Could not load post comments.", error);

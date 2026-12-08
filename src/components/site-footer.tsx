@@ -17,10 +17,18 @@ export default function SiteFooter() {
             <p className="font-semibold text-forest">
               Naga College Foundation, Inc.
             </p>
-            <p>
-              <span className="font-semibold text-forest">TigerOrgs</span>
-              {" · "}Student organizations
-            </p>
+            <div className="mt-1 flex items-center gap-1.5">
+              <AssetImage
+                alt=""
+                className="h-5 w-5 rounded"
+                fallback="logo"
+                filename={UI_ASSETS.favicon512}
+              />
+              <p>
+                <span className="font-semibold text-forest">TigerOrgs</span>
+                {" · "}Student organizations
+              </p>
+            </div>
           </div>
         </div>
         <nav

@@ -1,6 +1,7 @@
 export const UI_ASSETS = {
   logo: "logo.svg",
   favicon: "favicon.ico",
+  favicon512: "favicon-512.png",
   hero: "hero.jpg",
   emptyFeed: "empty-feed.svg",
   emptySearch: "empty-search.svg",

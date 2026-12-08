@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ContentStatus, OrganizationStatus } from "@prisma/client";
 import AssetImage from "@/components/asset-image";
 import type { FeedPost } from "@/components/post-card";
+import { requirePageUser } from "@/lib/auth/require-page-user";
 import { getPostImageUrl } from "@/lib/post-images";
 import { prisma } from "@/lib/prisma";
 import { UI_ASSETS } from "@/lib/ui-assets";
@@ -12,6 +13,8 @@ const FEED_PAGE_SIZE = 10;
 export const dynamic = "force-dynamic";
 
 export default async function FeedPage() {
+  await requirePageUser("/feed");
+
   const posts = await prisma.post.findMany({
     where: {
       status: ContentStatus.VISIBLE,

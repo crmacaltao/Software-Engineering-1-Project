@@ -56,7 +56,7 @@ export default async function AdminDashboardPage() {
           OSA administration
         </p>
         <h1 className="mt-2 text-3xl font-bold text-slate-900">
-          Admin dashboard
+          Dashboard
         </h1>
         <p className="mt-2 text-slate-600">
           Review pending items and manage platform settings.

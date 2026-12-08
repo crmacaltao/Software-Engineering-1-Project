@@ -19,21 +19,30 @@ export async function middleware(request: NextRequest) {
     );
   }
 
-  const response = NextResponse.redirect(new URL("/login", request.url));
+  const loginUrl = request.nextUrl.clone();
+  loginUrl.pathname = "/login";
+  loginUrl.search = "";
+  loginUrl.searchParams.set(
+    "next",
+    `${request.nextUrl.pathname}${request.nextUrl.search}`,
+  );
+  const response = NextResponse.redirect(loginUrl);
   response.cookies.delete(SESSION_COOKIE_NAME);
   return response;
 }
 
 export const config = {
   matcher: [
+    "/feed/:path*",
+    "/organizations",
+    "/organizations/:path*",
     "/account/:path*",
     "/dashboard/:path*",
     "/admin/:path*",
     "/api/account/:path*",
-    "/organizations/:orgId/manage",
-    "/organizations/:orgId/posts/:path*",
-    "/api/organizations/:orgId",
-    "/api/organizations/:orgId/posts/:path*",
+    "/api/feed/:path*",
+    "/api/organizations/:path*",
+    "/api/posts/:postId/comments/:path*",
     "/access-requests/:path*",
     "/api/access-requests/:path*",
     "/api/admin/:path*",

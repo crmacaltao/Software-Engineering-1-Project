@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useToast } from "@/components/toast-provider";
 
-export default function LogoutButton() {
+export default function LogoutButton({ menu = false }: { menu?: boolean }) {
   const showToast = useToast();
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
@@ -28,9 +28,11 @@ export default function LogoutButton() {
   }
 
   return (
-    <div className="text-right">
+    <div className={menu ? "w-full" : "text-right"}>
       <button
-        className="rounded-lg border border-forest/20 px-4 py-2 font-semibold text-forest hover:bg-forest/5 disabled:opacity-60"
+        className={`rounded-lg border border-forest/20 px-4 py-2 font-semibold text-forest hover:bg-forest/5 disabled:opacity-60 ${
+          menu ? "w-full text-left" : ""
+        }`}
         disabled={submitting}
         onClick={logout}
         type="button"

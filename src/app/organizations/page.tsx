@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { OrganizationStatus, Prisma } from "@prisma/client";
 import AssetImage from "@/components/asset-image";
+import { requirePageUser } from "@/lib/auth/require-page-user";
 import { prisma } from "@/lib/prisma";
 import { getOrganizationAsset, UI_ASSETS } from "@/lib/ui-assets";
 
@@ -50,6 +51,14 @@ export default async function OrganizationsPage({
   const requestedPage = positiveInteger(firstValue(params.page)) ?? 1;
   const categoryId = positiveInteger(requestedCategory);
   const collegeId = positiveInteger(requestedCollege);
+  const returnParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    const first = firstValue(value);
+    if (first) returnParams.set(key, first);
+  }
+  const returnQuery = returnParams.toString();
+  const returnPath = returnQuery ? `/organizations?${returnQuery}` : "/organizations";
+  await requirePageUser(returnPath);
 
   const where: Prisma.OrganizationWhereInput = {
     status: OrganizationStatus.ACTIVE,

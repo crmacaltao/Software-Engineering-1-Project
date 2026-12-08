@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import AssetImage from "@/components/asset-image";
 import PostCard, { type FeedPost } from "@/components/post-card";
 import { AuthorizationError, requireOrgOfficer } from "@/lib/auth";
+import { requirePageUser } from "@/lib/auth/require-page-user";
 import { getPostImageUrl } from "@/lib/post-images";
 import { prisma } from "@/lib/prisma";
 import { getOrganizationAsset, UI_ASSETS } from "@/lib/ui-assets";
@@ -19,6 +20,8 @@ export default async function OrganizationPage({
   if (!/^\d+$/.test(id) || !Number.isSafeInteger(orgId) || orgId <= 0) {
     notFound();
   }
+
+  await requirePageUser(`/organizations/${id}`);
 
   const organization = await prisma.organization.findFirst({
     where: { org_id: orgId, status: "ACTIVE" },

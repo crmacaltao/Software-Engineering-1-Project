@@ -18,9 +18,6 @@ export default async function AccountPage() {
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
-      <div className="mb-5 flex justify-end">
-        <LogoutButton />
-      </div>
       <section className="mt-8 rounded-2xl border border-forest/10 bg-white p-6 shadow-sm sm:p-8">
         <h1 className="text-3xl font-bold text-forest">Your account</h1>
         <p className="mt-2 text-slate-600">
@@ -43,6 +40,9 @@ export default async function AccountPage() {
         <h2 className="text-xl font-bold text-forest">Change password</h2>
         <ChangePasswordForm />
       </section>
+      <div className="mt-8 flex justify-end">
+        <LogoutButton />
+      </div>
     </main>
   );
 }
