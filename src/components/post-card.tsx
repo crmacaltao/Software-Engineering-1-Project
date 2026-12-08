@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PostComments from "./post-comments";
 import DeletePostButton from "./delete-post-button";
 
 export type FeedPost = {
@@ -72,6 +73,8 @@ export default function PostCard({
           />
         </footer>
       )}
+
+      <PostComments postId={post.post_id} />
     </article>
   );
 }

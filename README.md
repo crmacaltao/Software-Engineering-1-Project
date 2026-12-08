@@ -69,3 +69,4 @@ Never commit `.env`; it contains local credentials. The committed `.env.example`
 - `/organizations` lists active organizations with server-side search, category/college filters, and pagination. Organization profiles show only visible, non-deleted posts. Profile management requires approved organization access.
 - Students can submit and track organization access requests. OSA admins review pending requests at `/admin/access-requests`; approval grants organization access. Submission limits are configured in `src/lib/accessRules.ts`.
 - `/feed` shows visible organization posts, with a load-more feed. Approved officers can create, edit, and soft-delete posts from their organization profile.
+- Signed-in users can comment on visible posts and delete their own comments. Approved officers can hide or remove comments on their organization’s posts; hidden comments are only visible to the author and that organization’s officers.
