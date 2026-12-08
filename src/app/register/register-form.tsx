@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { DEPARTMENTS } from "@/lib/constants/departments";
 
 const FIELD_CLASS =
@@ -9,13 +9,30 @@ const FIELD_CLASS =
 export default function RegisterForm() {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [successEmail, setSuccessEmail] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const signInButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!successEmail || !dialog) {
+      return;
+    }
+
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    signInButtonRef.current?.focus();
+  }, [successEmail]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true);
     setMessage("");
 
-    const formData = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const email = formData.get("email");
     const payload = Object.fromEntries(formData.entries());
 
     try {
@@ -25,6 +42,13 @@ export default function RegisterForm() {
         body: JSON.stringify(payload),
       });
       const result = (await response.json()) as { message?: string };
+
+      if (response.ok) {
+        form.reset();
+        setSuccessEmail(typeof email === "string" ? email : "");
+        return;
+      }
+
       setMessage(
         result.message ??
           "We could not complete the request. Please try again later.",
@@ -34,6 +58,45 @@ export default function RegisterForm() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (successEmail !== null) {
+    return (
+      <dialog
+        aria-describedby="verify-email-message"
+        aria-labelledby="verify-email-title"
+        aria-modal="true"
+        className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-slate-950/60"
+        onCancel={(event) => event.preventDefault()}
+        ref={dialogRef}
+        role="dialog"
+      >
+        <div className="p-6 sm:p-8">
+          <h2
+            className="text-2xl font-bold text-forest"
+            id="verify-email-title"
+          >
+            Verify your email
+          </h2>
+          <p
+            className="mt-3 leading-7 text-slate-700"
+            id="verify-email-message"
+          >
+            We sent a verification link to {successEmail}. Open it to activate
+            your account before signing in. If you don&apos;t see it, check your
+            spam folder.
+          </p>
+          <button
+            className="mt-6 w-full rounded-lg bg-forest px-4 py-3 font-semibold text-white transition-colors hover:bg-forest/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+            onClick={() => window.location.assign("/login")}
+            ref={signInButtonRef}
+            type="button"
+          >
+            Go to sign in
+          </button>
+        </div>
+      </dialog>
+    );
   }
 
   return (
