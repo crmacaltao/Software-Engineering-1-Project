@@ -16,11 +16,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className="flex min-h-screen flex-col antialiased">
-        <SiteHeader />
         <ToastProvider>
+          <SiteHeader />
           <div className="flex-1">{children}</div>
+          <SiteFooter />
         </ToastProvider>
-        <SiteFooter />
       </body>
     </html>
   );
