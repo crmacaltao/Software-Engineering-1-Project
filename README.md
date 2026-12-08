@@ -72,3 +72,4 @@ Never commit `.env`; it contains local credentials. The committed `.env.example`
 - Signed-in users can comment on visible posts and delete their own comments. Approved officers can hide or remove comments on their organization’s posts; hidden comments are only visible to the author and that organization’s officers.
 - New and edited post text, post types, and comments are checked against the OSA-managed blocked-word list before saving.
 - Signed-in users can report visible posts or comments with a reason and optional note. OSA admins review reports at `/admin/reports`; hiding or removing content resolves the report, while dismissal leaves content unchanged.
+- OSA admins can use `/admin` to review pending request/report counts, manage blocked words, and issue a temporary student password after looking up the school ID and confirming in-person identity verification.
