@@ -58,8 +58,12 @@ export default function SiteNavigation({
     };
   }, [isOpen]);
 
+  if (pathname === "/login") {
+    return null;
+  }
+
   return (
-    <>
+    <header className="sticky top-0 z-40 border-b border-forest/10 bg-white/95 shadow-sm backdrop-blur">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-3">
           <Link
@@ -187,6 +191,6 @@ export default function SiteNavigation({
           </div>
         </div>
       )}
-    </>
+    </header>
   );
 }

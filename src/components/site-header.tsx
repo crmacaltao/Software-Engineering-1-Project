@@ -27,12 +27,10 @@ export default async function SiteHeader() {
     .sort((a, b) => a.label.localeCompare(b.label));
 
   return (
-    <header className="sticky top-0 z-40 border-b border-forest/10 bg-white/95 shadow-sm backdrop-blur">
-      <SiteNavigation
-        isAdmin={session?.role === UserRole.OSA_ADMIN}
-        isSignedIn={Boolean(session)}
-        managementLinks={managementLinks}
-      />
-    </header>
+    <SiteNavigation
+      isAdmin={session?.role === UserRole.OSA_ADMIN}
+      isSignedIn={Boolean(session)}
+      managementLinks={managementLinks}
+    />
   );
 }
