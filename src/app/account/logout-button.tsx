@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useToast } from "@/components/toast-provider";
 
 export default function LogoutButton() {
+  const showToast = useToast();
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -19,6 +21,7 @@ export default function LogoutButton() {
       setMessage("We could not sign you out. Please try again.");
     } catch {
       setMessage("We could not sign you out. Please try again.");
+      showToast("We could not sign you out. Please try again.", "error");
     } finally {
       setSubmitting(false);
     }

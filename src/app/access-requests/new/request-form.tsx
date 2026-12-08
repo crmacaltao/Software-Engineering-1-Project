@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useToast } from "@/components/toast-provider";
 
 type OrganizationOption = {
   org_id: number;
@@ -16,6 +17,7 @@ export default function AccessRequestForm({
 }: {
   organizations: OrganizationOption[];
 }) {
+  const showToast = useToast();
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -36,9 +38,15 @@ export default function AccessRequestForm({
       const result = (await response.json()) as { message?: string };
       setMessage(result.message ?? "We could not submit your request.");
       setSubmitted(response.ok);
+      if (response.ok) {
+        showToast("Access request submitted.");
+      } else {
+        showToast(result.message ?? "We could not submit your request.", "error");
+      }
     } catch {
       setMessage("We could not submit your request. Please try again.");
       setSubmitted(false);
+      showToast("We could not submit your request. Please try again.", "error");
     } finally {
       setSubmitting(false);
     }

@@ -26,7 +26,7 @@ export default async function ManageOrganizationPage({
 
     if (error instanceof AuthorizationError && error.statusCode === 403) {
       return (
-        <main className="mx-auto flex min-h-screen max-w-xl items-center px-5 py-10">
+        <main className="mx-auto flex w-full max-w-xl items-center px-4 py-10 sm:px-6">
           <section className="w-full rounded-2xl border border-forest/10 bg-white p-7 text-center shadow-sm">
             <h1 className="text-2xl font-bold text-forest">Access denied</h1>
             <p className="mt-2 text-slate-600">
@@ -75,18 +75,15 @@ export default async function ManageOrganizationPage({
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 sm:px-8">
-      <header className="flex items-center justify-between border-b border-forest/10 pb-5">
-        <Link href="/" className="text-xl font-bold text-forest">
-          TigerOrgs
-        </Link>
+    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+      <div className="flex justify-end">
         <Link
           className="text-sm font-semibold text-forest hover:underline"
           href={`/organizations/${orgId}`}
         >
           View profile
         </Link>
-      </header>
+      </div>
       <section className="mt-8 rounded-2xl border border-forest/10 bg-white p-6 shadow-sm sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-wide text-forest">
           Organization officer

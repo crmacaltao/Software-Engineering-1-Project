@@ -1,7 +1,9 @@
 import Link from "next/link";
 import PostComments from "./post-comments";
+import AssetImage from "./asset-image";
 import DeletePostButton from "./delete-post-button";
 import ReportButton from "./report-button";
+import { UI_ASSETS } from "@/lib/ui-assets";
 
 export type FeedPost = {
   post_id: number;
@@ -27,19 +29,30 @@ export default function PostCard({
     <article className="rounded-2xl border border-forest/10 bg-white p-5 shadow-sm">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link
-            className="font-bold text-forest hover:underline"
-            href={`/organizations/${post.org_id}`}
-          >
-            {post.organization.org_name}
-          </Link>
-          <p className="mt-1 text-xs text-slate-500">
-            {post.author.first_name} {post.author.last_name}
-            {" · "}
-            <time dateTime={createdAt.toISOString()}>
-              {createdAt.toLocaleDateString()}
-            </time>
-          </p>
+          <div className="flex items-center gap-3">
+            <AssetImage
+              alt={`${post.author.first_name} ${post.author.last_name}`}
+              className="h-10 w-10 shrink-0 rounded-full"
+              fallback="avatar"
+              filename={UI_ASSETS.defaultAvatar}
+              initials={`${post.author.first_name[0] ?? ""}${post.author.last_name[0] ?? ""}`}
+            />
+            <div className="min-w-0">
+              <Link
+                className="block truncate font-bold text-forest hover:underline"
+                href={`/organizations/${post.org_id}`}
+              >
+                {post.organization.org_name}
+              </Link>
+              <p className="mt-1 text-xs text-slate-500">
+                {post.author.first_name} {post.author.last_name}
+                {" · "}
+                <time dateTime={createdAt.toISOString()}>
+                  {createdAt.toLocaleDateString()}
+                </time>
+              </p>
+            </div>
+          </div>
         </div>
         <span className="rounded-full bg-gold/20 px-3 py-1 text-xs font-semibold text-forest">
           {post.post_type}
@@ -51,12 +64,13 @@ export default function PostCard({
       </p>
 
       {post.image_url && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <AssetImage
           alt={`Image shared by ${post.organization.org_name}`}
-          className="mt-4 max-h-[34rem] w-full rounded-xl border border-slate-100 object-contain"
-          loading="lazy"
-          src={post.image_url}
+          className="mt-4 aspect-video w-full rounded-xl border border-slate-100"
+          filename={UI_ASSETS.postPlaceholder}
+          fit="contain"
+          source={post.image_url}
+          sizes="(max-width: 640px) 100vw, 768px"
         />
       )}
 

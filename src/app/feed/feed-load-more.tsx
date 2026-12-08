@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import PostCard, { type FeedPost } from "@/components/post-card";
+import { useToast } from "@/components/toast-provider";
 
 export default function FeedLoadMore({
   initialPosts,
@@ -10,6 +11,7 @@ export default function FeedLoadMore({
   initialPosts: FeedPost[];
   initialCursor: number | null;
 }) {
+  const showToast = useToast();
   const [posts, setPosts] = useState(initialPosts);
   const [cursor, setCursor] = useState(initialCursor);
   const [loading, setLoading] = useState(false);
@@ -28,6 +30,7 @@ export default function FeedLoadMore({
       });
       if (!response.ok) {
         setMessage("Could not load more posts. Please try again.");
+        showToast("Could not load more posts. Please try again.", "error");
         return;
       }
 
@@ -39,6 +42,7 @@ export default function FeedLoadMore({
       setCursor(result.nextCursor);
     } catch {
       setMessage("Could not load more posts. Please try again.");
+      showToast("Could not load more posts. Please try again.", "error");
     } finally {
       setLoading(false);
     }

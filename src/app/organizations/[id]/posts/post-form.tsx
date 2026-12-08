@@ -2,6 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/toast-provider";
+import AssetImage from "@/components/asset-image";
+import { UI_ASSETS } from "@/lib/ui-assets";
 
 type PostFormProps = {
   orgId: number;
@@ -25,6 +28,7 @@ export default function PostForm({
   currentImageUrl = null,
 }: PostFormProps) {
   const router = useRouter();
+  const showToast = useToast();
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -38,6 +42,7 @@ export default function PostForm({
     const file = formData.get("image");
     if (file instanceof File && file.size > MAX_IMAGE_BYTES) {
       setMessage("Images must be 2 MB or smaller.");
+      showToast("Images must be 2 MB or smaller.", "error");
       setSaving(false);
       return;
     }
@@ -55,13 +60,16 @@ export default function PostForm({
 
       if (!response.ok) {
         setMessage(result.message ?? "The post could not be saved.");
+        showToast(result.message ?? "The post could not be saved.", "error");
         return;
       }
 
+      showToast(mode === "create" ? "Post published." : "Post updated.");
       router.push(`/organizations/${orgId}`);
       router.refresh();
     } catch {
       setMessage("The post could not be saved. Please try again.");
+      showToast("The post could not be saved. Please try again.", "error");
     } finally {
       setSaving(false);
     }
@@ -96,11 +104,13 @@ export default function PostForm({
       {currentImageUrl && (
         <div className="rounded-xl bg-[#f7f8f5] p-4">
           <p className="text-sm font-medium text-slate-700">Current image</p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <AssetImage
             alt="Current post image"
-            className="mt-2 max-h-64 rounded-lg object-contain"
-            src={currentImageUrl}
+            className="mt-2 aspect-video w-full max-w-xl rounded-lg"
+            filename={UI_ASSETS.postPlaceholder}
+            fit="contain"
+            source={currentImageUrl}
+            sizes="(max-width: 640px) 100vw, 576px"
           />
           <label className="mt-3 flex items-center gap-2 text-sm text-slate-700">
             <input name="remove_image" type="checkbox" value="true" />

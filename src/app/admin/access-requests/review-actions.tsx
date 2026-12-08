@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/toast-provider";
 
 export default function AccessRequestReviewActions({
   requestId,
@@ -9,6 +10,7 @@ export default function AccessRequestReviewActions({
   requestId: number;
 }) {
   const router = useRouter();
+  const showToast = useToast();
   const [remarks, setRemarks] = useState("");
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
@@ -36,10 +38,14 @@ export default function AccessRequestReviewActions({
       setMessage(result.message ?? "We could not review this request.");
 
       if (response.ok) {
+        showToast(result.message ?? `Request ${decision.toLowerCase()}.`);
         router.refresh();
+      } else {
+        showToast(result.message ?? "We could not review this request.", "error");
       }
     } catch {
       setMessage("We could not review this request. Please try again.");
+      showToast("We could not review this request. Please try again.", "error");
     } finally {
       setSaving(false);
     }

@@ -2,12 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 import { REPORT_REASONS } from "@/lib/reportReasons";
+import { useToast } from "./toast-provider";
 
 type ReportButtonProps =
   | { postId: number; commentId?: never }
   | { commentId: number; postId?: never };
 
 export default function ReportButton(props: ReportButtonProps) {
+  const showToast = useToast();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
@@ -36,6 +38,9 @@ export default function ReportButton(props: ReportButtonProps) {
       if (response.ok) {
         setSubmitted(true);
         setOpen(false);
+        showToast("Report submitted for review.");
+      } else {
+        showToast(result.message ?? "We could not submit the report.", "error");
       }
     } catch {
       setMessage("We could not submit the report. Please try again.");

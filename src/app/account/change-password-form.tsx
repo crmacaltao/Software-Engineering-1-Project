@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useToast } from "@/components/toast-provider";
 
 const FIELD_CLASS =
   "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none focus:border-forest focus:ring-2 focus:ring-forest/20";
 
 export default function ChangePasswordForm() {
+  const showToast = useToast();
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -31,9 +33,13 @@ export default function ChangePasswordForm() {
 
       if (response.ok) {
         form.reset();
+        showToast("Password updated.");
+      } else {
+        showToast(result.message ?? "Could not update password.", "error");
       }
     } catch {
       setMessage("We could not complete the request. Please try again later.");
+      showToast("Could not update password. Please try again.", "error");
     } finally {
       setSubmitting(false);
     }

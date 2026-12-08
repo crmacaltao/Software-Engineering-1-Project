@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/toast-provider";
 
 type ReviewAction = "HIDE" | "REMOVE" | "DISMISS";
 
@@ -13,6 +14,7 @@ export default function ReportReviewActions({
   contentAvailable: boolean;
 }) {
   const router = useRouter();
+  const showToast = useToast();
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -30,10 +32,14 @@ export default function ReportReviewActions({
       setMessage(result.message ?? "We could not review this report.");
 
       if (response.ok) {
+        showToast(result.message ?? "Report reviewed.");
         router.refresh();
+      } else {
+        showToast(result.message ?? "We could not review this report.", "error");
       }
     } catch {
       setMessage("We could not review this report. Please try again.");
+      showToast("We could not review this report. Please try again.", "error");
     } finally {
       setSaving(false);
     }

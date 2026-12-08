@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useToast } from "@/components/toast-provider";
 
 type StudentResult = {
   school_id: string;
@@ -10,6 +11,7 @@ type StudentResult = {
 };
 
 export default function TemporaryPasswordReset() {
+  const showToast = useToast();
   const [schoolId, setSchoolId] = useState("");
   const [student, setStudent] = useState<StudentResult | null>(null);
   const [password, setPassword] = useState("");
@@ -43,13 +45,16 @@ export default function TemporaryPasswordReset() {
 
       if (!response.ok || !result.user) {
         setMessage(result.message ?? "No student was found with that school ID.");
+        showToast(result.message ?? "No student was found.", "error");
         return;
       }
 
       setStudent(result.user);
       setSchoolId(result.user.school_id);
+      showToast("Student found. Verify their ID in person before resetting.");
     } catch {
       setMessage("Could not look up the student. Please try again.");
+      showToast("Could not look up the student. Please try again.", "error");
     } finally {
       setSaving(false);
     }
@@ -97,9 +102,13 @@ export default function TemporaryPasswordReset() {
         setPassword("");
         setConfirmation("");
         setConfirming(false);
+        showToast("Temporary password reset.");
+      } else {
+        showToast(result.message ?? "Could not reset the password.", "error");
       }
     } catch {
       setMessage("Could not reset the password. Please try again.");
+      showToast("Could not reset the password. Please try again.", "error");
     } finally {
       setSaving(false);
     }

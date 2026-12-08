@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { OrganizationStatus, Prisma } from "@prisma/client";
+import AssetImage from "@/components/asset-image";
 import { prisma } from "@/lib/prisma";
+import { getOrganizationAsset, UI_ASSETS } from "@/lib/ui-assets";
 
 const PAGE_SIZE = 12;
 
@@ -94,19 +96,7 @@ export default async function OrganizationsPage({
   const lastResult = Math.min(page * PAGE_SIZE, total);
 
   return (
-    <main className="mx-auto min-h-screen max-w-6xl px-5 py-8 sm:px-8">
-      <header className="flex items-center justify-between border-b border-forest/10 pb-5">
-        <Link href="/" className="text-xl font-bold text-forest">
-          TigerOrgs
-        </Link>
-        <Link
-          href="/account"
-          className="rounded-lg px-3 py-2 text-sm font-semibold text-forest hover:bg-forest/5"
-        >
-          My account
-        </Link>
-      </header>
-
+    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <section className="py-9">
         <p className="text-sm font-semibold uppercase tracking-wide text-forest">
           Find your community
@@ -121,7 +111,7 @@ export default async function OrganizationsPage({
 
       <form
         action="/organizations"
-        className="grid gap-3 rounded-2xl border border-forest/10 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_auto_auto]"
+        className="grid gap-3 rounded-2xl border border-forest/10 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto_auto]"
         method="get"
       >
         <label className="text-sm font-medium text-slate-700">
@@ -182,6 +172,11 @@ export default async function OrganizationsPage({
       <section className="mt-7" aria-live="polite">
         {organizations.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-forest/20 bg-white px-6 py-14 text-center">
+            <AssetImage
+              alt=""
+              className="mx-auto mb-4 h-32 w-40"
+              filename={UI_ASSETS.emptySearch}
+            />
             <h2 className="text-xl font-semibold text-forest">
               No organizations found
             </h2>
@@ -206,6 +201,13 @@ export default async function OrganizationsPage({
                   className="group rounded-2xl border border-forest/10 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-forest/30 hover:shadow-md"
                   href={`/organizations/${organization.org_id}`}
                 >
+                  <AssetImage
+                    alt={`${organization.org_name} organization`}
+                    className="mb-4 aspect-[16/9] w-full rounded-xl"
+                    fallback="cover"
+                    filename={getOrganizationAsset(organization.org_name)}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  />
                   <p className="text-xs font-semibold uppercase tracking-wide text-forest">
                     {organization.category.category_name}
                   </p>

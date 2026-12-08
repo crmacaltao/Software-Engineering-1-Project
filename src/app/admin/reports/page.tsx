@@ -5,6 +5,8 @@ import { AuthorizationError, requireAdmin } from "@/lib/auth";
 import { isRecordValue } from "@/lib/auth/validation";
 import { getReportReasonLabel, isExactlyOneTarget } from "@/lib/reportReasons";
 import { prisma } from "@/lib/prisma";
+import AssetImage from "@/components/asset-image";
+import { UI_ASSETS } from "@/lib/ui-assets";
 import ReportReviewActions from "./review-actions";
 
 function snapshotValue(snapshot: unknown, key: string) {
@@ -36,7 +38,7 @@ export default async function AdminReportsPage() {
 
     if (error instanceof AuthorizationError && error.statusCode === 403) {
       return (
-        <main className="mx-auto flex min-h-screen max-w-xl items-center px-5 py-10">
+        <main className="mx-auto flex w-full max-w-xl items-center px-4 py-10 sm:px-6">
           <section className="w-full rounded-2xl border border-forest/10 bg-white p-7 text-center shadow-sm">
             <h1 className="text-2xl font-bold text-forest">Access denied</h1>
             <p className="mt-2 text-slate-600">
@@ -109,18 +111,7 @@ export default async function AdminReportsPage() {
   );
 
   return (
-    <main className="mx-auto min-h-screen max-w-5xl px-5 py-8 sm:px-8">
-      <header className="flex items-center justify-between border-b border-forest/10 pb-5">
-        <Link href="/" className="text-xl font-bold text-forest">
-          TigerOrgs
-        </Link>
-        <Link
-          href="/account"
-          className="text-sm font-semibold text-forest hover:underline"
-        >
-          My account
-        </Link>
-      </header>
+    <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
       <section className="mt-8">
         <p className="text-sm font-semibold uppercase tracking-wide text-forest">
           OSA administration
@@ -133,6 +124,11 @@ export default async function AdminReportsPage() {
         </p>
         {reports.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-forest/20 bg-white px-6 py-12 text-center">
+            <AssetImage
+              alt=""
+              className="mx-auto mb-4 h-32 w-40"
+              filename={UI_ASSETS.emptyRequests}
+            />
             <h2 className="text-xl font-semibold text-forest">
               Nothing to review
             </h2>

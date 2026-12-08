@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthorizationError, requireUser } from "@/lib/auth";
 import ChangePasswordForm from "./change-password-form";
@@ -18,38 +17,10 @@ export default async function AccountPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-4xl px-5 py-8 sm:px-8">
-      <header className="flex items-center justify-between border-b border-forest/10 pb-5">
-        <Link href="/" className="text-xl font-bold text-forest">
-          TigerOrgs
-        </Link>
-        <div className="flex items-center gap-2">
-          {user.role === "STUDENT" ? (
-            <>
-              <Link
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-forest hover:bg-forest/5"
-                href="/access-requests"
-              >
-                My requests
-              </Link>
-              <Link
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-forest hover:bg-forest/5"
-                href="/access-requests/new"
-              >
-                Request access
-              </Link>
-            </>
-          ) : (
-            <Link
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-forest hover:bg-forest/5"
-              href="/admin"
-            >
-              Admin dashboard
-            </Link>
-          )}
-          <LogoutButton />
-        </div>
-      </header>
+    <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mb-5 flex justify-end">
+        <LogoutButton />
+      </div>
       <section className="mt-8 rounded-2xl border border-forest/10 bg-white p-6 shadow-sm sm:p-8">
         <h1 className="text-3xl font-bold text-forest">Your account</h1>
         <p className="mt-2 text-slate-600">

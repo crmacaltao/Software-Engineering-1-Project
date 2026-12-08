@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "./toast-provider";
 
 export default function DeletePostButton({
   orgId,
@@ -11,6 +12,7 @@ export default function DeletePostButton({
   postId: number;
 }) {
   const router = useRouter();
+  const showToast = useToast();
   const [deleting, setDeleting] = useState(false);
 
   async function deletePost() {
@@ -26,13 +28,14 @@ export default function DeletePostButton({
       );
       if (!response.ok) {
         const result = (await response.json()) as { message?: string };
-        window.alert(result.message ?? "The post could not be removed.");
+        showToast(result.message ?? "The post could not be removed.", "error");
         return;
       }
 
+      showToast("Post removed.");
       router.refresh();
     } catch {
-      window.alert("The post could not be removed. Please try again.");
+      showToast("The post could not be removed. Please try again.", "error");
     } finally {
       setDeleting(false);
     }

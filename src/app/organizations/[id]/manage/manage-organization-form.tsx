@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useToast } from "@/components/toast-provider";
 
 type OrganizationValues = {
   org_id: number;
@@ -26,6 +27,7 @@ export default function ManageOrganizationForm({
   categories,
   colleges,
 }: ManageOrganizationFormProps) {
+  const showToast = useToast();
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -51,8 +53,14 @@ export default function ManageOrganizationForm({
         result.message ??
           "We could not save the profile. Please try again later.",
       );
+      if (response.ok) {
+        showToast("Organization profile saved.");
+      } else {
+        showToast(result.message ?? "Could not save the profile.", "error");
+      }
     } catch {
       setMessage("We could not save the profile. Please try again later.");
+      showToast("Could not save the profile. Please try again.", "error");
     } finally {
       setSaving(false);
     }

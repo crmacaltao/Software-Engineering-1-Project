@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { useToast } from "@/components/toast-provider";
 
 type BlockedWord = {
   word_id: number;
@@ -16,6 +17,7 @@ export default function BlockedWordManager({
   words: BlockedWord[];
 }) {
   const router = useRouter();
+  const showToast = useToast();
   const [newWord, setNewWord] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editWord, setEditWord] = useState("");
@@ -42,10 +44,14 @@ export default function BlockedWordManager({
 
       if (response.ok) {
         setNewWord("");
+        showToast("Blocked word added.");
         router.refresh();
+      } else {
+        showToast(result.message ?? "Could not add the blocked word.", "error");
       }
     } catch {
       setMessage("Could not add the blocked word. Please try again.");
+      showToast("Could not add the blocked word. Please try again.", "error");
     } finally {
       setSaving(false);
     }
@@ -71,10 +77,14 @@ export default function BlockedWordManager({
 
       if (response.ok) {
         setEditingId(null);
+        showToast("Blocked word updated.");
         router.refresh();
+      } else {
+        showToast(result.message ?? "Could not update the blocked word.", "error");
       }
     } catch {
       setMessage("Could not update the blocked word. Please try again.");
+      showToast("Could not update the blocked word. Please try again.", "error");
     } finally {
       setSaving(false);
     }
@@ -98,10 +108,14 @@ export default function BlockedWordManager({
       setMessage(result.message ?? "Could not remove the blocked word.");
 
       if (response.ok) {
+        showToast("Blocked word removed.");
         router.refresh();
+      } else {
+        showToast(result.message ?? "Could not remove the blocked word.", "error");
       }
     } catch {
       setMessage("Could not remove the blocked word. Please try again.");
+      showToast("Could not remove the blocked word. Please try again.", "error");
     } finally {
       setSaving(false);
     }

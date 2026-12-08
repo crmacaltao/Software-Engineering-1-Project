@@ -31,18 +31,15 @@ export default async function NewAccessRequestPage() {
   });
 
   return (
-    <main className="mx-auto min-h-screen max-w-2xl px-5 py-8 sm:px-8">
-      <header className="flex items-center justify-between border-b border-forest/10 pb-5">
-        <Link href="/" className="text-xl font-bold text-forest">
-          TigerOrgs
-        </Link>
+    <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
+      <div className="flex justify-end">
         <Link
           href="/access-requests"
           className="text-sm font-semibold text-forest hover:underline"
         >
           My requests
         </Link>
-      </header>
+      </div>
       <section className="mt-8 rounded-2xl border border-forest/10 bg-white p-6 shadow-sm sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-wide text-forest">
           Get involved

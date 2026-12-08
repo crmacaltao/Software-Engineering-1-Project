@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { ContentStatus, OrganizationStatus } from "@prisma/client";
+import AssetImage from "@/components/asset-image";
 import type { FeedPost } from "@/components/post-card";
 import { getPostImageUrl } from "@/lib/post-images";
 import { prisma } from "@/lib/prisma";
+import { UI_ASSETS } from "@/lib/ui-assets";
 import FeedLoadMore from "./feed-load-more";
 
 const FEED_PAGE_SIZE = 10;
@@ -42,27 +44,7 @@ export default async function FeedPage() {
     : null;
 
   return (
-    <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 sm:px-8">
-      <header className="flex items-center justify-between border-b border-forest/10 pb-5">
-        <Link href="/" className="text-xl font-bold text-forest">
-          TigerOrgs
-        </Link>
-        <nav className="flex items-center gap-2">
-          <Link
-            className="rounded-lg px-3 py-2 text-sm font-semibold text-forest hover:bg-forest/5"
-            href="/organizations"
-          >
-            Organizations
-          </Link>
-          <Link
-            className="rounded-lg px-3 py-2 text-sm font-semibold text-forest hover:bg-forest/5"
-            href="/account"
-          >
-            Account
-          </Link>
-        </nav>
-      </header>
-
+    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
       <section className="py-8">
         <p className="text-sm font-semibold uppercase tracking-wide text-forest">
           Campus updates
@@ -74,7 +56,12 @@ export default async function FeedPage() {
       </section>
 
       {visiblePosts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-forest/20 bg-white px-6 py-14 text-center">
+        <div className="rounded-2xl border border-dashed border-forest/20 bg-white px-6 py-10 text-center sm:py-14">
+          <AssetImage
+            alt=""
+            className="mx-auto mb-4 h-32 w-40"
+            filename={UI_ASSETS.emptyFeed}
+          />
           <h2 className="text-xl font-semibold text-forest">No posts yet</h2>
           <p className="mt-2 text-slate-600">
             Follow an organization and check back for its latest updates.

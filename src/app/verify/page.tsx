@@ -1,4 +1,6 @@
 import Link from "next/link";
+import AssetImage from "@/components/asset-image";
+import { UI_ASSETS } from "@/lib/ui-assets";
 import { verifyEmailToken } from "@/lib/email-verification";
 
 type VerifyPageProps = {
@@ -35,8 +37,14 @@ export default async function VerifyPage({ searchParams }: VerifyPageProps) {
           };
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg items-center px-5 py-10">
+    <main className="mx-auto flex w-full max-w-lg items-center px-4 py-8 sm:px-6 sm:py-10">
       <section className="w-full rounded-2xl border border-forest/10 bg-white p-7 text-center shadow-sm sm:p-9">
+        <AssetImage
+          alt=""
+          className="mx-auto mb-3 h-12 w-12 rounded-lg"
+          fallback="logo"
+          filename={UI_ASSETS.logo}
+        />
         <p className="text-sm font-semibold uppercase tracking-wide text-forest">
           TigerOrgs
         </p>

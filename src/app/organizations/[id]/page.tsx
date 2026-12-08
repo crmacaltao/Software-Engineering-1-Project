@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AssetImage from "@/components/asset-image";
 import PostCard, { type FeedPost } from "@/components/post-card";
 import { AuthorizationError, requireOrgOfficer } from "@/lib/auth";
 import { getPostImageUrl } from "@/lib/post-images";
 import { prisma } from "@/lib/prisma";
+import { getOrganizationAsset, UI_ASSETS } from "@/lib/ui-assets";
 
 type OrganizationPageProps = {
   params: Promise<{ id: string }>;
@@ -56,73 +58,70 @@ export default async function OrganizationPage({
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-5xl px-5 py-8 sm:px-8">
-      <header className="flex items-center justify-between border-b border-forest/10 pb-5">
-        <Link href="/" className="text-xl font-bold text-forest">
-          TigerOrgs
-        </Link>
-        <Link
-          className="text-sm font-semibold text-forest hover:underline"
-          href="/organizations"
-        >
-          All organizations
-        </Link>
-      </header>
-
-      <section className="mt-8 rounded-2xl border border-forest/10 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-forest">
-              {organization.category.category_name}
-            </p>
-            <h1 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">
-              {organization.org_name}
-            </h1>
-          </div>
-          {canManage && (
-            <div className="flex flex-wrap gap-2">
-              <Link
-                className="rounded-lg border border-forest/20 px-4 py-2.5 font-semibold text-forest hover:bg-forest/5"
-                href={`/organizations/${orgId}/posts/new`}
-              >
-                Create post
-              </Link>
-              <Link
-                className="rounded-lg border border-forest/20 px-4 py-2.5 font-semibold text-forest hover:bg-forest/5"
-                href={`/organizations/${orgId}/manage`}
-              >
-                Manage organization
-              </Link>
+    <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+      <section className="overflow-hidden rounded-2xl border border-forest/10 bg-white shadow-sm">
+        <AssetImage
+          alt={`${organization.org_name} banner`}
+          className="aspect-[16/5] max-h-64 w-full"
+          fallback="cover"
+          filename={getOrganizationAsset(organization.org_name)}
+          sizes="(max-width: 768px) 100vw, 1024px"
+        />
+        <div className="p-5 sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-forest">
+                {organization.category.category_name}
+              </p>
+              <h1 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">
+                {organization.org_name}
+              </h1>
             </div>
-          )}
+            {canManage && (
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  className="rounded-lg border border-forest/20 px-4 py-2.5 font-semibold text-forest hover:bg-forest/5"
+                  href={`/organizations/${orgId}/posts/new`}
+                >
+                  Create post
+                </Link>
+                <Link
+                  className="rounded-lg border border-forest/20 px-4 py-2.5 font-semibold text-forest hover:bg-forest/5"
+                  href={`/organizations/${orgId}/manage`}
+                >
+                  Manage organization
+                </Link>
+              </div>
+            )}
+          </div>
+          <p className="mt-5 whitespace-pre-wrap leading-7 text-slate-700">
+            {organization.description}
+          </p>
+          <dl className="mt-7 grid gap-4 border-t border-slate-100 pt-6 sm:grid-cols-2">
+            <div>
+              <dt className="text-sm text-slate-500">College</dt>
+              <dd className="mt-1 font-medium text-slate-900">
+                {organization.college.college_name}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-sm text-slate-500">Contact email</dt>
+              <dd className="mt-1 font-medium text-forest">
+                <a href={`mailto:${organization.contact_email}`}>
+                  {organization.contact_email}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-sm text-slate-500">Contact number</dt>
+              <dd className="mt-1 font-medium text-slate-900">
+                <a href={`tel:${organization.contact_number}`}>
+                  {organization.contact_number}
+                </a>
+              </dd>
+            </div>
+          </dl>
         </div>
-        <p className="mt-5 whitespace-pre-wrap leading-7 text-slate-700">
-          {organization.description}
-        </p>
-        <dl className="mt-7 grid gap-4 border-t border-slate-100 pt-6 sm:grid-cols-2">
-          <div>
-            <dt className="text-sm text-slate-500">College</dt>
-            <dd className="mt-1 font-medium text-slate-900">
-              {organization.college.college_name}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm text-slate-500">Contact email</dt>
-            <dd className="mt-1 font-medium text-forest">
-              <a href={`mailto:${organization.contact_email}`}>
-                {organization.contact_email}
-              </a>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm text-slate-500">Contact number</dt>
-            <dd className="mt-1 font-medium text-slate-900">
-              <a href={`tel:${organization.contact_number}`}>
-                {organization.contact_number}
-              </a>
-            </dd>
-          </div>
-        </dl>
       </section>
 
       <section className="mt-9">
@@ -136,6 +135,11 @@ export default async function OrganizationPage({
         </div>
         {organization.posts.length === 0 ? (
           <div className="mt-4 rounded-2xl border border-dashed border-forest/20 bg-white px-6 py-10 text-center">
+            <AssetImage
+              alt=""
+              className="mx-auto mb-3 h-28 w-36"
+              filename={UI_ASSETS.emptyFeed}
+            />
             <p className="font-semibold text-forest">No posts yet</p>
             <p className="mt-1 text-sm text-slate-600">
               Check back later for updates from this organization.

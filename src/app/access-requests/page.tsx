@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { AccessRequestStatus, UserRole } from "@prisma/client";
 import { redirect } from "next/navigation";
+import AssetImage from "@/components/asset-image";
 import { AuthorizationError, requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { UI_ASSETS } from "@/lib/ui-assets";
 
 function statusStyle(status: AccessRequestStatus) {
   switch (status) {
@@ -43,18 +45,15 @@ export default async function MyAccessRequestsPage() {
   });
 
   return (
-    <main className="mx-auto min-h-screen max-w-4xl px-5 py-8 sm:px-8">
-      <header className="flex items-center justify-between border-b border-forest/10 pb-5">
-        <Link href="/" className="text-xl font-bold text-forest">
-          TigerOrgs
-        </Link>
+    <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+      <div className="flex justify-end">
         <Link
           href="/access-requests/new"
           className="rounded-lg bg-forest px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest/90"
         >
           New request
         </Link>
-      </header>
+      </div>
       <section className="mt-8">
         <h1 className="text-3xl font-bold text-forest">My requests</h1>
         <p className="mt-2 text-slate-600">
@@ -62,6 +61,11 @@ export default async function MyAccessRequestsPage() {
         </p>
         {requests.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-forest/20 bg-white px-6 py-12 text-center">
+            <AssetImage
+              alt=""
+              className="mx-auto mb-4 h-32 w-40"
+              filename={UI_ASSETS.emptyRequests}
+            />
             <h2 className="text-xl font-semibold text-forest">
               No requests yet
             </h2>

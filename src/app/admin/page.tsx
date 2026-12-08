@@ -16,7 +16,7 @@ export default async function AdminDashboardPage() {
 
     if (error instanceof AuthorizationError && error.statusCode === 403) {
       return (
-        <main className="mx-auto flex min-h-screen max-w-xl items-center px-5 py-10">
+        <main className="mx-auto flex w-full max-w-xl items-center px-4 py-10 sm:px-6">
           <section className="w-full rounded-2xl border border-forest/10 bg-white p-7 text-center shadow-sm">
             <h1 className="text-2xl font-bold text-forest">Access denied</h1>
             <p className="mt-2 text-slate-600">
@@ -50,19 +50,7 @@ export default async function AdminDashboardPage() {
   ]);
 
   return (
-    <main className="mx-auto min-h-screen max-w-6xl px-5 py-8 sm:px-8">
-      <header className="flex items-center justify-between border-b border-forest/10 pb-5">
-        <Link href="/" className="text-xl font-bold text-forest">
-          TigerOrgs
-        </Link>
-        <Link
-          href="/account"
-          className="text-sm font-semibold text-forest hover:underline"
-        >
-          My account
-        </Link>
-      </header>
-
+    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <section className="mt-8">
         <p className="text-sm font-semibold uppercase tracking-wide text-forest">
           OSA administration

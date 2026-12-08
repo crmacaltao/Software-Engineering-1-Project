@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import ReportButton from "./report-button";
+import AssetImage from "./asset-image";
+import { UI_ASSETS } from "@/lib/ui-assets";
+import { useToast } from "./toast-provider";
 
 type CommentStatus = "VISIBLE" | "HIDDEN";
 
@@ -23,6 +26,7 @@ type CommentsResponse = {
 };
 
 export default function PostComments({ postId }: { postId: number }) {
+  const showToast = useToast();
   const [comments, setComments] = useState<PostComment[]>([]);
   const [canComment, setCanComment] = useState(false);
   const [viewer, setViewer] = useState<CommentsResponse["viewer"]>(null);
@@ -114,6 +118,7 @@ export default function PostComments({ postId }: { postId: number }) {
           comment.comment_id === temporaryId ? result.comment! : comment,
         ),
       );
+      showToast("Comment posted.");
     } catch {
       setComments((current) =>
         current.filter((comment) => comment.comment_id !== temporaryId),
@@ -163,11 +168,14 @@ export default function PostComments({ postId }: { postId: number }) {
 
       if (!response.ok) {
         setComments(originalComments);
-        setMessage(result.message ?? "Could not update comment.");
+        const errorMessage = result.message ?? "Could not update comment.";
+        setMessage(errorMessage);
+        showToast(errorMessage, "error");
         return;
       }
 
       setMessage(result.message ?? "");
+      showToast(action === "hide" ? "Comment hidden." : "Comment removed.");
     } catch {
       setComments(originalComments);
       setMessage("Could not update comment. Please try again.");
@@ -207,20 +215,31 @@ export default function PostComments({ postId }: { postId: number }) {
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p className="text-xs font-semibold text-slate-700">
-                      {comment.author.first_name} {comment.author.last_name}
-                      {comment.status === "HIDDEN" && (
-                        <span className="ml-2 font-normal text-amber-800">
-                          Hidden from others
-                        </span>
-                      )}
-                    </p>
-                    <time
-                      className="mt-0.5 block text-[11px] text-slate-500"
-                      dateTime={comment.created_at}
-                    >
-                      {new Date(comment.created_at).toLocaleString()}
-                    </time>
+                    <div className="flex items-center gap-2">
+                      <AssetImage
+                        alt={`${comment.author.first_name} ${comment.author.last_name}`}
+                        className="h-8 w-8 shrink-0 rounded-full"
+                        fallback="avatar"
+                        filename={UI_ASSETS.defaultAvatar}
+                        initials={`${comment.author.first_name[0] ?? ""}${comment.author.last_name[0] ?? ""}`}
+                      />
+                      <div>
+                        <p className="text-xs font-semibold text-slate-700">
+                          {comment.author.first_name} {comment.author.last_name}
+                          {comment.status === "HIDDEN" && (
+                            <span className="ml-2 font-normal text-amber-800">
+                              Hidden from others
+                            </span>
+                          )}
+                        </p>
+                        <time
+                          className="mt-0.5 block text-[11px] text-slate-500"
+                          dateTime={comment.created_at}
+                        >
+                          {new Date(comment.created_at).toLocaleString()}
+                        </time>
+                      </div>
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
                     {comment.status === "VISIBLE" &&
