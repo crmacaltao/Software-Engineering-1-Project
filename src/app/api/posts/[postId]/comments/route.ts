@@ -5,6 +5,7 @@ import {
   requireOrgOfficer,
   requireUser,
 } from "@/lib/auth";
+import { checkText } from "@/lib/contentFilter";
 import { prisma } from "@/lib/prisma";
 
 type RouteContext = {
@@ -161,6 +162,26 @@ export async function POST(request: Request, context: RouteContext) {
   if (!content || content.length > MAX_COMMENT_LENGTH) {
     return response(
       { message: `Comments must be between 1 and ${MAX_COMMENT_LENGTH} characters.` },
+      400,
+    );
+  }
+
+  let matches: string[];
+  try {
+    matches = await checkText(content);
+  } catch (error) {
+    console.error("Could not check comment content.", error);
+    return response(
+      { message: "We could not validate the comment. Please try again." },
+      503,
+    );
+  }
+  if (matches.length > 0) {
+    return response(
+      {
+        message:
+          "This comment contains words that cannot be used. Please revise it before saving.",
+      },
       400,
     );
   }

@@ -7,6 +7,7 @@ import {
   MAX_POST_IMAGE_BYTES,
   uploadPostImage,
 } from "@/lib/post-images";
+import { checkText } from "@/lib/contentFilter";
 import { prisma } from "@/lib/prisma";
 
 type RouteContext = {
@@ -79,6 +80,25 @@ export async function POST(request: Request, context: RouteContext) {
   const imageValue = formData.get("image");
   if (!validateContent(content, postType)) {
     return response(INVALID_POST_MESSAGE, 400);
+  }
+
+  let matches: string[];
+  try {
+    matches = [
+      ...new Set([
+        ...(await checkText(content)),
+        ...(await checkText(postType)),
+      ]),
+    ];
+  } catch (error) {
+    console.error("Could not check post content.", error);
+    return response("We could not validate the post. Please try again.", 503);
+  }
+  if (matches.length > 0) {
+    return response(
+      "This text contains words that cannot be used. Please revise it before saving.",
+      400,
+    );
   }
 
   if (
