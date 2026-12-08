@@ -54,7 +54,7 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Useful commands
 
 - `npm run lint` — lint the project
-- `npm test` — run organization access-rule tests
+- `npm test` — run unit tests
 - `npm run build` — generate Prisma Client and build the Next.js app
 - `npm run db:studio` — open Prisma Studio
 
@@ -71,3 +71,4 @@ Never commit `.env`; it contains local credentials. The committed `.env.example`
 - `/feed` shows visible organization posts, with a load-more feed. Approved officers can create, edit, and soft-delete posts from their organization profile.
 - Signed-in users can comment on visible posts and delete their own comments. Approved officers can hide or remove comments on their organization’s posts; hidden comments are only visible to the author and that organization’s officers.
 - New and edited post text, post types, and comments are checked against the OSA-managed blocked-word list before saving.
+- Signed-in users can report visible posts or comments with a reason and optional note. OSA admins review reports at `/admin/reports`; hiding or removing content resolves the report, while dismissal leaves content unchanged.

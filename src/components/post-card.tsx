@@ -1,6 +1,7 @@
 import Link from "next/link";
 import PostComments from "./post-comments";
 import DeletePostButton from "./delete-post-button";
+import ReportButton from "./report-button";
 
 export type FeedPost = {
   post_id: number;
@@ -74,6 +75,9 @@ export default function PostCard({
         </footer>
       )}
 
+      <div className="mt-4 border-t border-slate-100 pt-3">
+        <ReportButton postId={post.post_id} />
+      </div>
       <PostComments postId={post.post_id} />
     </article>
   );

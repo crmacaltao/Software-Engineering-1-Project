@@ -40,12 +40,20 @@ export default async function AccountPage() {
               </Link>
             </>
           ) : (
-            <Link
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-forest hover:bg-forest/5"
-              href="/admin/access-requests"
-            >
-              Review requests
-            </Link>
+            <>
+              <Link
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-forest hover:bg-forest/5"
+                href="/admin/access-requests"
+              >
+                Review requests
+              </Link>
+              <Link
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-forest hover:bg-forest/5"
+                href="/admin/reports"
+              >
+                Review reports
+              </Link>
+            </>
           )}
           <LogoutButton />
         </div>

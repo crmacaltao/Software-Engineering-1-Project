@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import ReportButton from "./report-button";
 
 type CommentStatus = "VISIBLE" | "HIDDEN";
 
@@ -221,20 +222,26 @@ export default function PostComments({ postId }: { postId: number }) {
                       {new Date(comment.created_at).toLocaleString()}
                     </time>
                   </div>
-                  {(comment.isOwn || comment.canModerate) && (
-                    <div className="flex gap-2">
-                      {comment.canModerate &&
-                        comment.status === "VISIBLE" && (
-                          <button
-                            className="text-xs font-semibold text-amber-800 hover:underline disabled:opacity-50"
-                            disabled={pending}
-                            onClick={() => updateComment(comment, "hide")}
-                            type="button"
-                          >
-                            Hide
-                          </button>
-                        )}
-                      {(comment.isOwn || comment.canModerate) && (
+                  <div className="flex flex-wrap items-center gap-3">
+                    {comment.status === "VISIBLE" &&
+                      !commentId.startsWith("temp-") && (
+                        <ReportButton
+                          commentId={Number(comment.comment_id)}
+                        />
+                      )}
+                    {(comment.isOwn || comment.canModerate) && (
+                      <div className="flex gap-2">
+                        {comment.canModerate &&
+                          comment.status === "VISIBLE" && (
+                            <button
+                              className="text-xs font-semibold text-amber-800 hover:underline disabled:opacity-50"
+                              disabled={pending}
+                              onClick={() => updateComment(comment, "hide")}
+                              type="button"
+                            >
+                              Hide
+                            </button>
+                          )}
                         <button
                           className="text-xs font-semibold text-red-700 hover:underline disabled:opacity-50"
                           disabled={pending}
@@ -243,9 +250,9 @@ export default function PostComments({ postId }: { postId: number }) {
                         >
                           {pending ? "Deleting…" : "Delete"}
                         </button>
-                      )}
-                    </div>
-                  )}
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-800">
                   {comment.content}

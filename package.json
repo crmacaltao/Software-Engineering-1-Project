@@ -7,7 +7,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/accessRules.test.ts src/lib/post-images.test.ts src/lib/contentFilter.test.ts",
+    "test": "tsx --test src/lib/accessRules.test.ts src/lib/post-images.test.ts src/lib/contentFilter.test.ts src/lib/reportReasons.test.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",

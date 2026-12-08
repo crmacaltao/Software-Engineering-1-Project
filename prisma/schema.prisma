@@ -171,9 +171,10 @@ model Report {
   post_id     Int?
   comment_id  Int?
   reason      String
+  note        String?
   status      ReportStatus
   reviewed_by Int?
-  reviewed_at DateTime
+  reviewed_at DateTime?
   created_at  DateTime     @default(now())
 
   reporter User     @relation("ReportReporter", fields: [reporter_id], references: [user_id])
