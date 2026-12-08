@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { OrganizationStatus, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import AssetImage from "@/components/asset-image";
 import { requirePageUser } from "@/lib/auth/require-page-user";
+import { publicOrganizationWhere } from "@/lib/organization-management";
 import { prisma } from "@/lib/prisma";
 import { getOrganizationAsset, UI_ASSETS } from "@/lib/ui-assets";
 
@@ -61,7 +62,7 @@ export default async function OrganizationsPage({
   await requirePageUser(returnPath);
 
   const where: Prisma.OrganizationWhereInput = {
-    status: OrganizationStatus.ACTIVE,
+    ...publicOrganizationWhere(),
     ...(search
       ? {
           org_name: {

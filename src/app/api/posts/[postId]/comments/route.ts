@@ -1,4 +1,4 @@
-import { ContentStatus, OrganizationStatus } from "@prisma/client";
+import { ContentStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import {
   AuthorizationError,
@@ -6,6 +6,7 @@ import {
   requireUser,
 } from "@/lib/auth";
 import { checkText } from "@/lib/contentFilter";
+import { publicOrganizationWhere } from "@/lib/organization-management";
 import { prisma } from "@/lib/prisma";
 
 type RouteContext = {
@@ -58,7 +59,7 @@ export async function GET(_request: Request, context: RouteContext) {
         post_id: postId,
         status: ContentStatus.VISIBLE,
         deleted_at: null,
-        organization: { status: OrganizationStatus.ACTIVE },
+        organization: publicOrganizationWhere(),
       },
       select: { org_id: true },
     });
@@ -188,7 +189,7 @@ export async function POST(request: Request, context: RouteContext) {
         post_id: postId,
         status: ContentStatus.VISIBLE,
         deleted_at: null,
-        organization: { status: OrganizationStatus.ACTIVE },
+        organization: publicOrganizationWhere(),
       },
       select: { post_id: true, org_id: true },
     });

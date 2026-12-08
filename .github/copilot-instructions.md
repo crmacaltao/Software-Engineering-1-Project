@@ -85,7 +85,7 @@ Follow this workflow after finishing every task:
 2. Never commit `.env` or any secrets. Confirm `.env` is in `.gitignore`.
 3. Run `git add .`, then commit with a Conventional Commit message that names the module, for example:
 
-   `feat(comments): add comments and officer moderation`
+   `add comments and officer moderation`
 
    Use `feat` / `fix` / `chore` / `docs` prefixes.
 4. Run `git push origin main`. If the push is rejected, run `git pull --rebase origin main` and push again.

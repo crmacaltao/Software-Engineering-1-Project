@@ -1,6 +1,7 @@
-import { ContentStatus, OrganizationStatus } from "@prisma/client";
+import { ContentStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { AuthorizationError, requireUser } from "@/lib/auth";
+import { publicOrganizationWhere } from "@/lib/organization-management";
 import { getPostImageUrl } from "@/lib/post-images";
 import { prisma } from "@/lib/prisma";
 
@@ -46,7 +47,7 @@ export async function GET(request: Request) {
         post_id: cursor,
         status: ContentStatus.VISIBLE,
         deleted_at: null,
-        organization: { status: OrganizationStatus.ACTIVE },
+        organization: publicOrganizationWhere(),
       },
       select: { created_at: true, post_id: true },
     });
@@ -62,7 +63,7 @@ export async function GET(request: Request) {
       where: {
         status: ContentStatus.VISIBLE,
         deleted_at: null,
-        organization: { status: OrganizationStatus.ACTIVE },
+        organization: publicOrganizationWhere(),
         OR: [
           { created_at: { lt: cursorPost.created_at } },
           {

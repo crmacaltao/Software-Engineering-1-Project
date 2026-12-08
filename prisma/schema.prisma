@@ -98,8 +98,8 @@ model AccessRequest {
   request_id    Int                 @id @default(autoincrement())
   user_id       Int
   org_id        Int
-  position      String
-  justification String
+  position      String?
+  justification String?
   status        AccessRequestStatus
   submitted_at  DateTime            @default(now())
   reviewed_by   Int?
@@ -120,7 +120,7 @@ model OrgAccess {
   org_id     Int
   // Granted access remains valid after its reviewed request is purged.
   request_id Int?
-  position   String
+  position   String?
   status     String
   granted_at DateTime @default(now())
 

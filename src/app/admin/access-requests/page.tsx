@@ -109,24 +109,6 @@ export default async function AdminAccessRequestsPage() {
                     Submitted {request.submitted_at.toLocaleDateString()}
                   </p>
                 </div>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-lg bg-[#f7f8f5] p-3">
-                    <p className="text-xs font-semibold uppercase text-slate-500">
-                      Requested position
-                    </p>
-                    <p className="mt-1 font-medium text-slate-900">
-                      {request.position}
-                    </p>
-                  </div>
-                  <div className="rounded-lg bg-[#f7f8f5] p-3">
-                    <p className="text-xs font-semibold uppercase text-slate-500">
-                      Justification
-                    </p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700">
-                      {request.justification}
-                    </p>
-                  </div>
-                </div>
                 <AccessRequestReviewActions requestId={request.request_id} />
               </article>
             ))}

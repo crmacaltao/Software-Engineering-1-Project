@@ -1,0 +1,6 @@
+ALTER TABLE "AccessRequest"
+ALTER COLUMN "position" DROP NOT NULL,
+ALTER COLUMN "justification" DROP NOT NULL;
+
+ALTER TABLE "OrgAccess"
+ALTER COLUMN "position" DROP NOT NULL;

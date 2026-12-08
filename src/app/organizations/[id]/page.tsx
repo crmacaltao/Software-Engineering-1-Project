@@ -4,6 +4,7 @@ import AssetImage from "@/components/asset-image";
 import PostCard, { type FeedPost } from "@/components/post-card";
 import { AuthorizationError, requireOrgOfficer } from "@/lib/auth";
 import { requirePageUser } from "@/lib/auth/require-page-user";
+import { publicOrganizationWhere } from "@/lib/organization-management";
 import { getPostImageUrl } from "@/lib/post-images";
 import { prisma } from "@/lib/prisma";
 import { getOrganizationAsset, UI_ASSETS } from "@/lib/ui-assets";
@@ -24,7 +25,7 @@ export default async function OrganizationPage({
   await requirePageUser(`/organizations/${id}`);
 
   const organization = await prisma.organization.findFirst({
-    where: { org_id: orgId, status: "ACTIVE" },
+    where: { org_id: orgId, ...publicOrganizationWhere() },
     include: {
       category: true,
       college: true,

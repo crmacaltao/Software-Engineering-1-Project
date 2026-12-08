@@ -134,8 +134,11 @@ export async function POST(request: Request, context: RouteContext) {
           },
         });
 
-        await transaction.organization.update({
-          where: { org_id: accessRequest.org_id },
+        await transaction.organization.updateMany({
+          where: {
+            org_id: accessRequest.org_id,
+            status: OrganizationStatus.PENDING,
+          },
           data: { status: OrganizationStatus.ACTIVE },
         });
       }

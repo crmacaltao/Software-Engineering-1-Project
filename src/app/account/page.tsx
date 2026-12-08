@@ -1,5 +1,10 @@
+import { UserRole } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { AuthorizationError, requireUser } from "@/lib/auth";
+import {
+  AccessRequestApplication,
+  AccessRequestHistory,
+} from "@/app/access-requests/request-sections";
 import ChangePasswordForm from "./change-password-form";
 import LogoutButton from "./logout-button";
 
@@ -40,6 +45,19 @@ export default async function AccountPage() {
         <h2 className="text-xl font-bold text-forest">Change password</h2>
         <ChangePasswordForm />
       </section>
+      {user.role === UserRole.STUDENT && (
+        <section className="mt-6 rounded-2xl border border-forest/10 bg-white p-6 shadow-sm sm:p-8">
+          <h2 className="text-2xl font-bold text-forest">
+            Apply as an Organization officer
+          </h2>
+          <p className="mt-2 text-slate-600">
+            Select an organization to send an access request to OSA. If
+            approved, you will receive officer access for that organization.
+          </p>
+          <AccessRequestApplication />
+          <AccessRequestHistory userId={user.user_id} />
+        </section>
+      )}
       <div className="mt-8 flex justify-end">
         <LogoutButton />
       </div>

@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { OrganizationStatus, Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { AuthorizationError, requireOrgOfficer } from "@/lib/auth";
 import { isRecordValue } from "@/lib/auth/validation";
@@ -96,8 +96,8 @@ export async function PUT(request: Request, context: RouteContext) {
   }
 
   try {
-    await prisma.organization.update({
-      where: { org_id: orgId },
+    const updated = await prisma.organization.updateMany({
+      where: { org_id: orgId, status: OrganizationStatus.ACTIVE },
       data: {
         org_name: orgName,
         description,
@@ -107,6 +107,12 @@ export async function PUT(request: Request, context: RouteContext) {
         college_id: collegeId,
       },
     });
+    if (updated.count !== 1) {
+      return profileResponse(
+        "This organization is inactive and its profile cannot be edited.",
+        409,
+      );
+    }
 
     return profileResponse("Organization profile updated.");
   } catch (error) {

@@ -1,4 +1,4 @@
-import { ContentStatus, Prisma } from "@prisma/client";
+import { ContentStatus, OrganizationStatus, Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { AuthorizationError, requireOrgOfficer } from "@/lib/auth";
 import {
@@ -130,6 +130,7 @@ export async function PUT(request: Request, context: RouteContext) {
           org_id: orgId,
           deleted_at: null,
           status: { not: ContentStatus.REMOVED },
+          organization: { status: OrganizationStatus.ACTIVE },
         },
         select: { image_path: true },
       });

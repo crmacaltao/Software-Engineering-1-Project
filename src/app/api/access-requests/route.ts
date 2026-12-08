@@ -11,7 +11,7 @@ import { isRecordValue } from "@/lib/auth/validation";
 import { prisma } from "@/lib/prisma";
 
 const INVALID_REQUEST_MESSAGE =
-  "Enter a position and justification, then try again.";
+  "Choose an organization and try again.";
 
 class AccessSubmissionError extends Error {
   constructor(
@@ -70,22 +70,8 @@ export async function POST(request: Request) {
   const orgId = isRecordValue(body)
     ? positiveInteger(body.org_id)
     : null;
-  const position =
-    isRecordValue(body) && typeof body.position === "string"
-      ? body.position.trim()
-      : "";
-  const justification =
-    isRecordValue(body) && typeof body.justification === "string"
-      ? body.justification.trim()
-      : "";
 
-  if (
-    !orgId ||
-    position.length < 2 ||
-    position.length > 120 ||
-    justification.length < 10 ||
-    justification.length > 3000
-  ) {
+  if (!orgId) {
     return response(INVALID_REQUEST_MESSAGE, 400);
   }
 
@@ -117,8 +103,6 @@ export async function POST(request: Request) {
           data: {
             user_id: user.user_id,
             org_id: orgId,
-            position,
-            justification,
             status: AccessRequestStatus.PENDING,
           },
           select: { request_id: true },

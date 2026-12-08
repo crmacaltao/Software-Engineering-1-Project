@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AuthorizationError, requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import BlockedWordManager from "./blocked-word-manager";
+import OrganizationManagement from "./organization-management";
 import TemporaryPasswordReset from "./temporary-password-reset";
 
 export default async function AdminDashboardPage() {
@@ -36,7 +37,14 @@ export default async function AdminDashboardPage() {
     throw error;
   }
 
-  const [pendingRequests, pendingReports, blockedWords] = await Promise.all([
+  const [
+    pendingRequests,
+    pendingReports,
+    blockedWords,
+    categories,
+    colleges,
+    organizations,
+  ] = await Promise.all([
     prisma.accessRequest.count({
       where: { status: AccessRequestStatus.PENDING },
     }),
@@ -45,6 +53,27 @@ export default async function AdminDashboardPage() {
       orderBy: { word: "asc" },
       include: {
         user: { select: { first_name: true, last_name: true } },
+      },
+    }),
+    prisma.category.findMany({
+      orderBy: { category_name: "asc" },
+      select: { category_id: true, category_name: true },
+    }),
+    prisma.college.findMany({
+      orderBy: { college_name: "asc" },
+      select: { college_id: true, college_name: true },
+    }),
+    prisma.organization.findMany({
+      orderBy: { org_name: "asc" },
+      select: {
+        org_id: true,
+        org_name: true,
+        status: true,
+        _count: {
+          select: {
+            org_accesses: { where: { status: "APPROVED" } },
+          },
+        },
       },
     }),
   ]);
@@ -92,6 +121,32 @@ export default async function AdminDashboardPage() {
             </span>
           </Link>
         </div>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-2xl font-bold text-slate-900">
+          Organization management
+        </h2>
+        <p className="mt-1 text-slate-600">
+          Add organizations, manage their availability, and review current
+          officers. Deactivated organizations are hidden from students.
+        </p>
+        <OrganizationManagement
+          categories={categories.map((category) => ({
+            id: category.category_id,
+            name: category.category_name,
+          }))}
+          colleges={colleges.map((college) => ({
+            id: college.college_id,
+            name: college.college_name,
+          }))}
+          organizations={organizations.map((organization) => ({
+            org_id: organization.org_id,
+            org_name: organization.org_name,
+            status: organization.status,
+            officer_count: organization._count.org_accesses,
+          }))}
+        />
       </section>
 
       <section className="mt-8">

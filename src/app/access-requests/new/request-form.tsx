@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useToast } from "@/components/toast-provider";
 
@@ -18,6 +19,7 @@ export default function AccessRequestForm({
   organizations: OrganizationOption[];
 }) {
   const showToast = useToast();
+  const router = useRouter();
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -40,6 +42,7 @@ export default function AccessRequestForm({
       setSubmitted(response.ok);
       if (response.ok) {
         showToast("Access request submitted.");
+        router.refresh();
       } else {
         showToast(result.message ?? "We could not submit your request.", "error");
       }
@@ -72,29 +75,6 @@ export default function AccessRequestForm({
             </option>
           ))}
         </select>
-      </label>
-      <label className="block text-sm font-medium text-slate-700">
-        Position
-        <input
-          className={FIELD_CLASS}
-          maxLength={120}
-          minLength={2}
-          name="position"
-          placeholder="For example, Events Coordinator"
-          required
-        />
-      </label>
-      <label className="block text-sm font-medium text-slate-700">
-        Justification
-        <textarea
-          className={FIELD_CLASS}
-          maxLength={3000}
-          minLength={10}
-          name="justification"
-          placeholder="Explain your interest and relevant experience."
-          required
-          rows={5}
-        />
       </label>
       <button
         className="rounded-lg bg-forest px-5 py-3 font-semibold text-white hover:bg-forest/90 disabled:cursor-not-allowed disabled:opacity-60"

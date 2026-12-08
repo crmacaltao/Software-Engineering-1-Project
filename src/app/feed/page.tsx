@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ContentStatus, OrganizationStatus } from "@prisma/client";
+import { ContentStatus } from "@prisma/client";
 import AssetImage from "@/components/asset-image";
 import type { FeedPost } from "@/components/post-card";
 import { requirePageUser } from "@/lib/auth/require-page-user";
 import { getPostImageUrl } from "@/lib/post-images";
+import { publicOrganizationWhere } from "@/lib/organization-management";
 import { prisma } from "@/lib/prisma";
 import { UI_ASSETS } from "@/lib/ui-assets";
 import FeedLoadMore from "./feed-load-more";
@@ -19,7 +20,7 @@ export default async function FeedPage() {
     where: {
       status: ContentStatus.VISIBLE,
       deleted_at: null,
-      organization: { status: OrganizationStatus.ACTIVE },
+      organization: publicOrganizationWhere(),
     },
     orderBy: [{ created_at: "desc" }, { post_id: "desc" }],
     take: FEED_PAGE_SIZE + 1,

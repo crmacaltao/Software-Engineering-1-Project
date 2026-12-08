@@ -120,24 +120,26 @@ export async function POST(request: Request, context: RouteContext) {
       uploadedPath = (await uploadPostImage(image, orgId)).pathname;
     }
 
-    const organization = await prisma.organization.findFirst({
-      where: { org_id: orgId, status: OrganizationStatus.ACTIVE },
-      select: { org_id: true },
-    });
-    if (!organization) {
-      throw new Error("ORGANIZATION_UNAVAILABLE");
-    }
+    const post = await prisma.$transaction(async (transaction) => {
+      const organization = await transaction.organization.findFirst({
+        where: { org_id: orgId, status: OrganizationStatus.ACTIVE },
+        select: { org_id: true },
+      });
+      if (!organization) {
+        throw new Error("ORGANIZATION_UNAVAILABLE");
+      }
 
-    const post = await prisma.post.create({
-      data: {
-        org_id: orgId,
-        author_id: officer.user_id,
-        content,
-        post_type: postType,
-        image_path: uploadedPath,
-        status: ContentStatus.VISIBLE,
-      },
-      select: { post_id: true },
+      return transaction.post.create({
+        data: {
+          org_id: orgId,
+          author_id: officer.user_id,
+          content,
+          post_type: postType,
+          image_path: uploadedPath,
+          status: ContentStatus.VISIBLE,
+        },
+        select: { post_id: true },
+      });
     });
 
     return NextResponse.json(

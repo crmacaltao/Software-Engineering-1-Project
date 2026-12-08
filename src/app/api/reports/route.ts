@@ -1,8 +1,9 @@
-import { ContentStatus, OrganizationStatus, ReportStatus } from "@prisma/client";
+import { ContentStatus, ReportStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { AuthorizationError, requireUser } from "@/lib/auth";
 import { isRecordValue } from "@/lib/auth/validation";
 import { isExactlyOneTarget, isReportReason } from "@/lib/reportReasons";
+import { publicOrganizationWhere } from "@/lib/organization-management";
 import { prisma } from "@/lib/prisma";
 
 function response(message: string, status = 200) {
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
           post_id: postId,
           status: ContentStatus.VISIBLE,
           deleted_at: null,
-          organization: { status: OrganizationStatus.ACTIVE },
+          organization: publicOrganizationWhere(),
         },
         select: { post_id: true },
       });
@@ -93,7 +94,7 @@ export async function POST(request: Request) {
           post: {
             status: ContentStatus.VISIBLE,
             deleted_at: null,
-            organization: { status: OrganizationStatus.ACTIVE },
+            organization: publicOrganizationWhere(),
           },
         },
         select: { comment_id: true },

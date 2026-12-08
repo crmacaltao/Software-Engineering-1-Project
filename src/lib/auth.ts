@@ -1,5 +1,6 @@
 import { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { hasActiveOfficerAccess } from "@/lib/organization-management";
 import { createSession, destroySession, getSession } from "@/lib/auth/session";
 import type { SessionPayload } from "@/lib/auth/session";
 
@@ -83,10 +84,19 @@ export async function requireOrgOfficer(orgId: number) {
         org_id: orgId,
       },
     },
-    select: { status: true },
+    select: {
+      status: true,
+      organization: { select: { status: true } },
+    },
   });
 
-  if (access?.status !== "APPROVED") {
+  if (
+    !hasActiveOfficerAccess(
+      user.role,
+      access?.status ?? null,
+      access?.organization.status ?? null,
+    )
+  ) {
     throw new AuthorizationError(403, "You are not allowed to do that.");
   }
 
