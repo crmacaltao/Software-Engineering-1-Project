@@ -45,6 +45,8 @@ TigerOrgs is a centralized web platform for the student organizations of Naga Co
 
    The seed creates one OSA admin, the six colleges, six organization categories, eight sample organizations, and three clearly marked blocked-word placeholders. It is safe to run again.
 
+   For a disposable development/test database, use `npm run seed:demo` to create the demo accounts and sample activity. Do not run the demo seed in production; its credentials are documented in [docs/DEMO_ACCOUNTS.md](./docs/DEMO_ACCOUNTS.md).
+
 5. Start the development server:
 
    ```bash
@@ -59,6 +61,7 @@ Open [http://localhost:3000](http://localhost:3000).
 - `npm test` — run unit tests
 - `npm run build` — generate Prisma Client and build the Next.js app
 - `npm run db:studio` — open Prisma Studio
+- `npm run seed:demo` — add or refresh demo accounts and sample activity in a development/test database
 
 Never commit `.env`; it contains local credentials. The committed `.env.example` contains placeholders only.
 

@@ -7,6 +7,7 @@ export const UI_ASSETS = {
   emptyRequests: "empty-requests.svg",
   error404: "error-404.svg",
   defaultAvatar: "default-avatar.svg",
+  ncfSeal: "ncf-seal.png",
   postPlaceholder: "post-placeholder.jpg",
   computerSociety: "org-computer-society.png",
   campusMinistry: "org-campus-ministry.png",
