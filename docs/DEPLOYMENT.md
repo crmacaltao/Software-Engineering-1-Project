@@ -41,6 +41,37 @@ known demo credentials and sample activity.
 
 `npm run build` runs `prisma generate` before building the Next.js app.
 
+## Test accounts
+
+To create or refresh a test student who is an officer of an existing active
+organization, set `TEST_OFFICER_EMAIL`, `TEST_OFFICER_PASSWORD`, and
+`TEST_OFFICER_ORG` in the current terminal session, then run:
+
+```powershell
+npm run seed:test-officer
+```
+
+The email must use `@gbox.ncf.edu.ph`, the password must be at least 12
+characters, and the organization name must match an active organization
+exactly. In PowerShell, enter the password without echoing or saving it to a
+file:
+
+```powershell
+$env:TEST_OFFICER_EMAIL = Read-Host "Test officer school email"
+$securePassword = Read-Host "Test officer password" -AsSecureString
+$env:TEST_OFFICER_PASSWORD = [System.Net.NetworkCredential]::new("", $securePassword).Password
+$env:TEST_OFFICER_ORG = Read-Host "Existing active organization name"
+npm run seed:test-officer
+Remove-Item Env:TEST_OFFICER_EMAIL, Env:TEST_OFFICER_PASSWORD, Env:TEST_OFFICER_ORG
+$securePassword.Dispose()
+```
+
+The script hashes the password using the registration settings, creates or
+updates only the matching student account, and reuses or creates that student's
+approved access request and organization access. It prints only the email and
+organization name. Do not store test credentials in project files or commit
+them.
+
 ## 3. Create the Vercel project
 
 1. Push the repository to GitHub.
