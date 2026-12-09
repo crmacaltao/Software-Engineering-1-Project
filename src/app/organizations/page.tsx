@@ -225,7 +225,7 @@ export default async function OrganizationsPage({
                     {organization.org_name}
                   </h2>
                   <p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">
-                    {organization.description}
+                    {organization.description?.trim() || "No description yet"}
                   </p>
                   <p className="mt-4 border-t border-slate-100 pt-3 text-sm text-slate-500">
                     {organization.college.college_name}

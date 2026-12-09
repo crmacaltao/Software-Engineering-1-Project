@@ -45,11 +45,8 @@ export default function OrganizationManagement({
     const formData = new FormData(form);
     const payload = {
       org_name: formData.get("org_name"),
-      description: formData.get("description"),
-      category_id: formData.get("category_id"),
       college_id: formData.get("college_id"),
-      contact_email: formData.get("contact_email"),
-      contact_number: formData.get("contact_number"),
+      category_id: formData.get("category_id"),
     };
 
     try {
@@ -160,34 +157,6 @@ export default function OrganizationManagement({
             required
           />
         </label>
-        <label className="text-sm font-medium text-slate-700 sm:col-span-2">
-          Description
-          <textarea
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-            maxLength={5000}
-            name="description"
-            required
-            rows={4}
-          />
-        </label>
-        <label className="text-sm font-medium text-slate-700">
-          Category
-          <select
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-            defaultValue=""
-            name="category_id"
-            required
-          >
-            <option disabled value="">
-              Choose a category
-            </option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </label>
         <label className="text-sm font-medium text-slate-700">
           College
           <select
@@ -207,24 +176,22 @@ export default function OrganizationManagement({
           </select>
         </label>
         <label className="text-sm font-medium text-slate-700">
-          Contact email
-          <input
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-            maxLength={254}
-            name="contact_email"
+          Category
+          <select
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
+            defaultValue=""
+            name="category_id"
             required
-            type="email"
-          />
-        </label>
-        <label className="text-sm font-medium text-slate-700">
-          Contact number
-          <input
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-            maxLength={40}
-            name="contact_number"
-            required
-            type="tel"
-          />
+          >
+            <option disabled value="">
+              Choose a category
+            </option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
         </label>
         <div className="sm:col-span-2">
           <button

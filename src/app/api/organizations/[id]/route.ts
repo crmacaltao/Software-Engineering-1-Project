@@ -2,6 +2,7 @@ import { OrganizationStatus, Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { AuthorizationError, requireOrgOfficer } from "@/lib/auth";
 import { isRecordValue } from "@/lib/auth/validation";
+import { normalizeOptionalOrganizationDetails } from "@/lib/organization-details";
 import { prisma } from "@/lib/prisma";
 
 const INVALID_PROFILE_MESSAGE =
@@ -61,18 +62,11 @@ export async function PUT(request: Request, context: RouteContext) {
     isRecordValue(body) && typeof body.org_name === "string"
       ? body.org_name.trim()
       : "";
-  const description =
-    isRecordValue(body) && typeof body.description === "string"
-      ? body.description.trim()
-      : "";
-  const contactEmail =
-    isRecordValue(body) && typeof body.contact_email === "string"
-      ? body.contact_email.trim().toLowerCase()
-      : "";
-  const contactNumber =
-    isRecordValue(body) && typeof body.contact_number === "string"
-      ? body.contact_number.trim()
-      : "";
+  const optionalDetails = normalizeOptionalOrganizationDetails(
+    isRecordValue(body) ? body.description : undefined,
+    isRecordValue(body) ? body.contact_email : undefined,
+    isRecordValue(body) ? body.contact_number : undefined,
+  );
   const categoryId = isRecordValue(body)
     ? positiveInteger(body.category_id)
     : null;
@@ -83,12 +77,7 @@ export async function PUT(request: Request, context: RouteContext) {
   if (
     orgName.length < 2 ||
     orgName.length > 150 ||
-    !description ||
-    description.length > 5000 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail) ||
-    contactEmail.length > 254 ||
-    !contactNumber ||
-    contactNumber.length > 40 ||
+    optionalDetails === null ||
     !categoryId ||
     !collegeId
   ) {
@@ -100,9 +89,7 @@ export async function PUT(request: Request, context: RouteContext) {
       where: { org_id: orgId, status: OrganizationStatus.ACTIVE },
       data: {
         org_name: orgName,
-        description,
-        contact_email: contactEmail,
-        contact_number: contactNumber,
+        ...optionalDetails,
         category_id: categoryId,
         college_id: collegeId,
       },

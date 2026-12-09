@@ -78,9 +78,9 @@ model Category {
 model Organization {
   org_id         Int                @id @default(autoincrement())
   org_name       String             @unique
-  description    String
-  contact_email  String
-  contact_number String
+  description    String?
+  contact_email  String?
+  contact_number String?
   category_id    Int
   college_id     Int
   status         OrganizationStatus

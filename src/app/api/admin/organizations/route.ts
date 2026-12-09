@@ -50,18 +50,6 @@ export async function POST(request: Request) {
     isRecordValue(body) && typeof body.org_name === "string"
       ? body.org_name.trim()
       : "";
-  const description =
-    isRecordValue(body) && typeof body.description === "string"
-      ? body.description.trim()
-      : "";
-  const contactEmail =
-    isRecordValue(body) && typeof body.contact_email === "string"
-      ? body.contact_email.trim().toLowerCase()
-      : "";
-  const contactNumber =
-    isRecordValue(body) && typeof body.contact_number === "string"
-      ? body.contact_number.trim()
-      : "";
   const categoryId = isRecordValue(body)
     ? positiveInteger(body.category_id)
     : null;
@@ -72,12 +60,6 @@ export async function POST(request: Request) {
   if (
     orgName.length < 2 ||
     orgName.length > 150 ||
-    !description ||
-    description.length > 5000 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail) ||
-    contactEmail.length > 254 ||
-    !contactNumber ||
-    contactNumber.length > 40 ||
     !categoryId ||
     !collegeId
   ) {
@@ -88,9 +70,9 @@ export async function POST(request: Request) {
     const organization = await prisma.organization.create({
       data: {
         org_name: orgName,
-        description,
-        contact_email: contactEmail,
-        contact_number: contactNumber,
+        description: null,
+        contact_email: null,
+        contact_number: null,
         category_id: categoryId,
         college_id: collegeId,
         status: OrganizationStatus.ACTIVE,

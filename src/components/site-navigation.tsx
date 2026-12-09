@@ -151,7 +151,7 @@ export default function SiteNavigation({
               </Link>
               <Link
                 className={linkClass}
-                href="/admin/access-requests"
+                href="/admin/requests"
                 onClick={() => setIsOpen(false)}
               >
                 Requests

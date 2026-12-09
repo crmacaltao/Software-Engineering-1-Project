@@ -6,9 +6,9 @@ import { useToast } from "@/components/toast-provider";
 type OrganizationValues = {
   org_id: number;
   org_name: string;
-  description: string;
-  contact_email: string;
-  contact_number: string;
+  description: string | null;
+  contact_email: string | null;
+  contact_number: string | null;
   category_id: number;
   college_id: number;
 };
@@ -79,37 +79,37 @@ export default function ManageOrganizationForm({
         />
       </label>
       <label className="block text-sm font-medium text-slate-700">
-        Description
+        Description (optional)
         <textarea
           className={FIELD_CLASS}
-          defaultValue={organization.description}
+          defaultValue={organization.description ?? ""}
           maxLength={5000}
           name="description"
-          required
+          placeholder="Add a description for your organization"
           rows={5}
         />
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium text-slate-700">
-          Contact email
+          Contact email (optional)
           <input
             className={FIELD_CLASS}
-            defaultValue={organization.contact_email}
+            defaultValue={organization.contact_email ?? ""}
             maxLength={254}
             name="contact_email"
+            placeholder="organization@example.edu.ph"
             type="email"
-            required
           />
         </label>
         <label className="block text-sm font-medium text-slate-700">
-          Contact number
+          Contact number (optional)
           <input
             className={FIELD_CLASS}
-            defaultValue={organization.contact_number}
+            defaultValue={organization.contact_number ?? ""}
             maxLength={40}
             name="contact_number"
+            placeholder="Add a contact number"
             type="tel"
-            required
           />
         </label>
         <label className="block text-sm font-medium text-slate-700">

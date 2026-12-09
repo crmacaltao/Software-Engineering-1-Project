@@ -51,6 +51,10 @@ export default async function OrganizationPage({
     notFound();
   }
 
+  const description = organization.description?.trim();
+  const contactEmail = organization.contact_email?.trim();
+  const contactNumber = organization.contact_number?.trim();
+
   let canManage = false;
   try {
     await requireOrgOfficer(orgId);
@@ -99,7 +103,7 @@ export default async function OrganizationPage({
             )}
           </div>
           <p className="mt-5 whitespace-pre-wrap leading-7 text-slate-700">
-            {organization.description}
+            {description || "No description yet"}
           </p>
           <dl className="mt-7 grid gap-4 border-t border-slate-100 pt-6 sm:grid-cols-2">
             <div>
@@ -111,17 +115,25 @@ export default async function OrganizationPage({
             <div>
               <dt className="text-sm text-slate-500">Contact email</dt>
               <dd className="mt-1 font-medium text-forest">
-                <a href={`mailto:${organization.contact_email}`}>
-                  {organization.contact_email}
-                </a>
+                {contactEmail ? (
+                  <a href={`mailto:${contactEmail}`}>
+                    {contactEmail}
+                  </a>
+                ) : (
+                  <span className="text-slate-500">No contact email yet</span>
+                )}
               </dd>
             </div>
             <div>
               <dt className="text-sm text-slate-500">Contact number</dt>
               <dd className="mt-1 font-medium text-slate-900">
-                <a href={`tel:${organization.contact_number}`}>
-                  {organization.contact_number}
-                </a>
+                {contactNumber ? (
+                  <a href={`tel:${contactNumber}`}>
+                    {contactNumber}
+                  </a>
+                ) : (
+                  <span className="text-slate-500">No contact number yet</span>
+                )}
               </dd>
             </div>
           </dl>
