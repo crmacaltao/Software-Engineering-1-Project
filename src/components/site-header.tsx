@@ -5,8 +5,12 @@ import SiteNavigation from "./site-navigation";
 
 export default async function SiteHeader() {
   const session = await getSession();
+  if (!session) {
+    return null;
+  }
+
   const accesses =
-    session?.role === UserRole.STUDENT
+    session.role === UserRole.STUDENT
       ? await prisma.orgAccess.findMany({
           where: { user_id: session.userId, status: "APPROVED" },
           select: {
@@ -28,8 +32,7 @@ export default async function SiteHeader() {
 
   return (
     <SiteNavigation
-      isAdmin={session?.role === UserRole.OSA_ADMIN}
-      isSignedIn={Boolean(session)}
+      isAdmin={session.role === UserRole.OSA_ADMIN}
       managementLinks={managementLinks}
     />
   );

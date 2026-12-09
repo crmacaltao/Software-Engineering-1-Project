@@ -109,7 +109,7 @@ export default async function OrganizationsPage({
     <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <section className="py-9">
         <p className="text-sm font-semibold uppercase tracking-wide text-forest">
-          Find your community
+          Browse organizations
         </p>
         <h1 className="mt-2 text-3xl font-bold text-forest sm:text-4xl">
           Student organizations

@@ -21,9 +21,9 @@ export default function NotFound() {
       </p>
       <Link
         className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-forest px-5 py-3 font-semibold text-white hover:bg-forest/90"
-        href="/"
+        href="/login"
       >
-        Return home
+        Go to sign in
       </Link>
     </main>
   );
