@@ -70,6 +70,15 @@ export async function POST(request: Request) {
 
       if (canResend) {
         const { token, tokenHash } = createVerificationToken();
+        try {
+          await sendVerificationEmail(existing.email, token);
+        } catch {
+          return registrationResponse(
+            "We couldn't send the verification email. Please try again.",
+            503,
+          );
+        }
+
         await prisma.user.update({
           where: { user_id: existing.user_id },
           data: {
@@ -77,7 +86,6 @@ export async function POST(request: Request) {
             token_expires_at: getVerificationExpiry(),
           },
         });
-        await sendVerificationEmail(existing.email, token);
       }
 
       return registrationResponse(REGISTRATION_MESSAGE);
@@ -97,10 +105,25 @@ export async function POST(request: Request) {
         verification_token: tokenHash,
         token_expires_at: getVerificationExpiry(),
       },
-      select: { email: true },
+      select: { user_id: true, email: true },
     });
 
-    await sendVerificationEmail(user.email, token);
+    try {
+      await sendVerificationEmail(user.email, token);
+    } catch {
+      await prisma.user.deleteMany({
+        where: {
+          user_id: user.user_id,
+          email_verified: false,
+          verification_token: tokenHash,
+        },
+      });
+      return registrationResponse(
+        "We couldn't send the verification email. Please try again.",
+        503,
+      );
+    }
+
     return registrationResponse(REGISTRATION_MESSAGE);
   } catch (error) {
     if (isUniqueConstraintError(error)) {

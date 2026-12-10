@@ -98,8 +98,12 @@ entered in the Vercel dashboard and must not be committed:
 | `SESSION_SECRET` | Random signing secret at least 32 characters long. Keep the same value across instances/environments that share sessions. |
 | `CRON_SECRET` | Random secret at least 32 characters long. Vercel uses it to send the cron authorization header. |
 | `APP_URL` | Public origin of the deployed app, for example the assigned Vercel production domain. Do not include a path. |
-| `RESEND_API_KEY` | Resend API key for production verification emails. |
-| `EMAIL_FROM` | Verified sender identity configured in Resend, such as a sender using your verified domain. |
+| `SMTP_HOST` | Optional SMTP server hostname. For Gmail, use `smtp.gmail.com`. SMTP is preferred when all SMTP settings and `EMAIL_FROM` are configured. |
+| `SMTP_PORT` | Optional SMTP port. For Gmail SSL, use `465`; the app connects securely. |
+| `SMTP_USER` | Optional SMTP account username. |
+| `SMTP_PASS` | Optional SMTP password or provider app password. Store it only as a server environment variable. |
+| `EMAIL_FROM` | Verified sender address used by SMTP or Resend. |
+| `RESEND_API_KEY` | Resend API key used when SMTP is not fully configured. |
 | `BLOB_READ_WRITE_TOKEN` | Read/write token for the Vercel Blob store used for post images. |
 | `BLOB_PUBLIC_BASE_URL` | HTTPS public origin of that Blob store. |
 
@@ -108,6 +112,15 @@ entered in the Vercel dashboard and must not be committed:
 admin has been seeded. Configure them in a trusted local environment rather
 than exposing the password in deployment logs. `.env.example` lists these
 seed-only values with empty placeholders.
+
+Verification email delivery prefers SMTP when `SMTP_HOST`, `SMTP_PORT`,
+`SMTP_USER`, `SMTP_PASS`, and `EMAIL_FROM` are all set. For Gmail, enable
+2-Step Verification and create an app password; configure `SMTP_HOST` as
+`smtp.gmail.com` and `SMTP_PORT` as `465`. If SMTP is not fully configured,
+the app uses Resend when `RESEND_API_KEY` and `EMAIL_FROM` are set. In
+development, if neither service is configured, the verification link is
+printed to the server console. Production requires a configured email provider.
+Provider credentials and verification email contents are never logged.
 
 ## 5. Retention cron
 
