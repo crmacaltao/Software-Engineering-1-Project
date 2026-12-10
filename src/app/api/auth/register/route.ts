@@ -5,6 +5,7 @@ import {
   getVerificationExpiry,
   RESEND_COOLDOWN_MS,
   VERIFICATION_LIFETIME_MS,
+  VerificationEmailConfigurationError,
   sendVerificationEmail,
 } from "@/lib/email";
 import {
@@ -28,6 +29,20 @@ function registrationResponse(message: string, status = 202) {
   return NextResponse.json(
     { message },
     { status, headers: { "Cache-Control": "no-store" } },
+  );
+}
+
+function emailFailureResponse(error: unknown) {
+  if (error instanceof VerificationEmailConfigurationError) {
+    return registrationResponse(
+      "Verification email is unavailable because the app URL is not configured correctly. Please contact support.",
+      503,
+    );
+  }
+
+  return registrationResponse(
+    "We couldn't send the verification email. Please try again.",
+    503,
   );
 }
 
@@ -72,11 +87,8 @@ export async function POST(request: Request) {
         const { token, tokenHash } = createVerificationToken();
         try {
           await sendVerificationEmail(existing.email, token);
-        } catch {
-          return registrationResponse(
-            "We couldn't send the verification email. Please try again.",
-            503,
-          );
+        } catch (error) {
+          return emailFailureResponse(error);
         }
 
         await prisma.user.update({
@@ -110,7 +122,7 @@ export async function POST(request: Request) {
 
     try {
       await sendVerificationEmail(user.email, token);
-    } catch {
+    } catch (error) {
       await prisma.user.deleteMany({
         where: {
           user_id: user.user_id,
@@ -118,10 +130,7 @@ export async function POST(request: Request) {
           verification_token: tokenHash,
         },
       });
-      return registrationResponse(
-        "We couldn't send the verification email. Please try again.",
-        503,
-      );
+      return emailFailureResponse(error);
     }
 
     return registrationResponse(REGISTRATION_MESSAGE);

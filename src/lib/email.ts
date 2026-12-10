@@ -13,6 +13,13 @@ export class VerificationEmailDeliveryError extends Error {
   }
 }
 
+export class VerificationEmailConfigurationError extends Error {
+  constructor() {
+    super("The verification email app URL is not configured correctly.");
+    this.name = "VerificationEmailConfigurationError";
+  }
+}
+
 type EmailDeliveryConfiguration =
   | {
       method: "smtp";
@@ -69,19 +76,69 @@ export function getVerificationExpiry() {
   return new Date(Date.now() + VERIFICATION_LIFETIME_MS);
 }
 
-export async function sendVerificationEmail(email: string, token: string) {
-  const appUrl = process.env.APP_URL;
-
-  if (!appUrl && process.env.NODE_ENV === "production") {
-    throw new Error("APP_URL must be configured in production.");
+export function buildVerificationUrl(appUrl: string | undefined, token: string) {
+  const normalizedAppUrl = appUrl?.trim().replace(/\/+$/, "");
+  if (!normalizedAppUrl) {
+    throw new VerificationEmailConfigurationError();
   }
 
-  const verificationUrl = new URL("/verify", appUrl ?? "http://localhost:3000");
+  let baseUrl: URL;
+  try {
+    baseUrl = new URL(normalizedAppUrl);
+  } catch {
+    throw new VerificationEmailConfigurationError();
+  }
+
+  if (
+    !["http:", "https:"].includes(baseUrl.protocol) ||
+    baseUrl.username ||
+    baseUrl.password ||
+    baseUrl.pathname !== "/" ||
+    baseUrl.search ||
+    baseUrl.hash
+  ) {
+    throw new VerificationEmailConfigurationError();
+  }
+
+  const verificationUrl = new URL(`${baseUrl.origin}/verify`);
   verificationUrl.searchParams.set("token", token);
+  return verificationUrl.toString();
+}
+
+export function renderVerificationEmail(verificationUrl: string) {
+  return {
+    subject: "Verify your TigerOrgs account",
+    text: [
+      "You registered for TigerOrgs with this email address at Naga College Foundation.",
+      "Open this link to verify your email address. The link expires in 24 hours:",
+      "",
+      verificationUrl,
+    ].join("\n"),
+    html: [
+      "<p>You registered for TigerOrgs with this email address at Naga College Foundation.</p>",
+      "<p>Use the button below to verify your email address. This link expires in 24 hours.</p>",
+      `<p><a href="${verificationUrl}" style="display:inline-block;background-color:#14532d;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Verify email</a></p>`,
+      "<p>If the button doesn't work, copy this link into your browser:</p>",
+      `<p>${verificationUrl}</p>`,
+    ].join(""),
+  };
+}
+
+export async function sendVerificationEmail(email: string, token: string) {
+  let verificationUrl: string;
+  try {
+    verificationUrl = buildVerificationUrl(process.env.APP_URL, token);
+  } catch {
+    console.error(
+      "Verification email configuration error: APP_URL must be an absolute HTTP(S) origin.",
+    );
+    throw new VerificationEmailConfigurationError();
+  }
+
   const configuration = getEmailDeliveryConfiguration(process.env);
 
   if (configuration.method === "console") {
-    console.log("Development verification link:", verificationUrl.toString());
+    console.log("Development verification link:", verificationUrl);
     return;
   }
   if (configuration.method === "unconfigured") {
@@ -91,9 +148,7 @@ export async function sendVerificationEmail(email: string, token: string) {
   const message = {
     from: configuration.from,
     to: email,
-    subject: "Verify your TigerOrgs account",
-    text: `Verify your TigerOrgs account by opening this link: ${verificationUrl.toString()}`,
-    html: `<p>Verify your TigerOrgs account by opening this link:</p><p><a href="${verificationUrl.toString()}">Verify email</a></p><p>This link expires in 24 hours.</p>`,
+    ...renderVerificationEmail(verificationUrl),
   };
 
   try {
